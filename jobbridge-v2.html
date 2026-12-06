@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>职桥 JobBridge · 招聘市场与实时翻译</title>
+<style>
+/* ================= tokens ================= */
+:root{
+  --brand:#0B7A6B; --brand-d:#075E53; --brand-l:#14A08C; --brand-soft:#E7F4F1;
+  --gold:#D89A2F; --gold-soft:#FCF2DF;
+  --ink:#0E1B18; --ink2:#33443F; --muted:#6C7C77; --faint:#9AA8A3;
+  --line:#E8EDEB; --bg:#F5F7F6; --card:#fff;
+  --danger:#C9483F; --fb:#1877F2;
+  --km:"Noto Sans Khmer","Khmer Sangam MN","Khmer MN",sans-serif;
+  --ar:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;
+  --hi:"Kohinoor Devanagari","Devanagari Sangam MN",sans-serif;
+  --bn:"Bangla Sangam MN","Noto Sans Bengali",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB",sans-serif;
+  background:#070A09;color:#E8EFEC;overflow:hidden;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer;padding:0}
+input,textarea{font-family:inherit}
+.km{font-family:var(--km);line-height:1.9}
+.ar{font-family:var(--ar);direction:rtl;text-align:right;line-height:1.85;font-size:15px}
+.hi{font-family:var(--hi);line-height:1.8}
+.bn{font-family:var(--bn);line-height:1.8}
+.f-km{font-family:var(--km);line-height:1.9;font-size:1.18em}
+.f-ar{font-family:var(--ar);line-height:1.75}
+.f-hi{font-family:var(--hi);line-height:1.8}
+.f-bn{font-family:var(--bn);line-height:1.8}
+.f-zh,.f-en,.f-es,.f-pt,.f-ru{line-height:1.5}
+
+/* ================= shell ================= */
+.shell{display:grid;grid-template-columns:308px 1fr;height:100vh}
+.rail{
+  background:linear-gradient(180deg,#0B1110,#070A09 60%);
+  border-right:1px solid #15211E;padding:24px 20px 18px;display:flex;flex-direction:column;gap:18px;
+  overflow-y:auto;scrollbar-width:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+  width:42px;height:42px;border-radius:13px;flex:none;
+  background:linear-gradient(145deg,#14A08C,#0B7A6B 55%,#075E53);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;
+  box-shadow:0 8px 20px rgba(11,122,107,.35),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.brand h1{font-size:15.5px;margin:0;font-weight:650;letter-spacing:.2px}
+.brand p{margin:3px 0 0;font-size:10.5px;color:#7C8B86;letter-spacing:.3px}
+.rsec{font-size:10px;letter-spacing:1.6px;color:#5C6B66;text-transform:uppercase;margin-bottom:-8px}
+.roleSwitch{display:flex;gap:6px}
+.roleSwitch button{
+  flex:1;padding:9px 4px;border-radius:10px;background:#111A18;border:1px solid #1D2A27;
+  font-size:11px;color:#9BA9A4;transition:.15s;
+}
+.roleSwitch button:hover{background:#16211E;color:#D6E2DE}
+.roleSwitch button.on{background:rgba(11,122,107,.22);border-color:#1E7F6F;color:#5FD3BE}
+.steps{display:flex;flex-direction:column;gap:2px}
+.step{
+  display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:9px;text-align:left;
+  border-left:2px solid transparent;transition:.14s;color:#A9B6B2;
+}
+.step:hover{background:#101917;color:#E8EFEC}
+.step.on{background:linear-gradient(90deg,rgba(11,122,107,.28),rgba(11,122,107,.02));border-left-color:#14A08C;color:#fff}
+.step i{font-style:normal;font-size:9.5px;color:#5A6964;font-variant-numeric:tabular-nums;width:14px}
+.step.on i{color:#5FD3BE}
+.step b{font-size:12px;font-weight:500}
+.railnote{background:#0E1614;border:1px solid #182421;border-radius:12px;padding:11px 12px}
+.railnote h4{margin:0 0 8px;font-size:10.5px;color:#7C8B86;letter-spacing:1px;font-weight:600}
+.railnote ul{margin:0;padding:0}
+.railnote li{font-size:10.5px;line-height:1.55;color:#8E9C97;margin-bottom:6px;list-style:none;padding-left:11px;position:relative}
+.railnote li:before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;background:#2E7F70}
+.railnote li:last-child{margin-bottom:0}
+.railfoot{margin-top:auto;font-size:10px;color:#4E5C58;line-height:1.6}
+
+.stage{
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(900px 620px at 50% -8%,#0F1C19,#070A09 68%);
+}
+.stage:before{
+  content:"";position:absolute;width:620px;height:620px;border-radius:50%;top:-220px;
+  background:radial-gradient(circle,rgba(11,122,107,.26),transparent 62%);filter:blur(24px);
+}
+.stage:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 72%);
+}
+.phone-wrap{position:relative;width:440px;height:782px;flex:none;transform-origin:center center;z-index:2}
+
+/* ================= phone ================= */
+.phone{
+  width:440px;height:782px;background:#080A0B;border-radius:58px;padding:9px;position:relative;
+  box-shadow:0 40px 90px rgba(0,0,0,.62),0 0 0 1px #232A28,inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.phone:before{
+  content:"";position:absolute;inset:-2px;border-radius:60px;z-index:-1;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.02) 40%,rgba(20,160,140,.14));
+}
+.island{
+  position:absolute;top:19px;left:50%;transform:translateX(-50%);width:112px;height:30px;
+  background:#050607;border-radius:16px;z-index:50;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.island:after{content:"";position:absolute;right:14px;top:9px;width:7px;height:7px;border-radius:50%;background:#0E1A22;box-shadow:inset 0 0 2px #1E3A4A}
+.screen{
+  position:relative;width:100%;height:100%;background:var(--bg);border-radius:49px;overflow:hidden;
+  display:flex;flex-direction:column;color:var(--ink);
+}
+.statusbar{
+  height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px 0 34px;font-size:13.5px;font-weight:600;color:var(--ink);z-index:20;
+  font-variant-numeric:tabular-nums;
+}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 18px 22px}
+.scroll::-webkit-scrollbar{display:none}
+.dock{flex:none;display:flex;gap:10px;padding:11px 18px 14px;background:#fff;border-top:1px solid var(--line)}
+.homebar{height:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff}
+.homebar i{width:138px;height:5px;border-radius:3px;background:#0E1B18;opacity:.9;display:block}
+.tabbar{flex:none;height:60px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#9AA8A3;font-size:10px;transition:.15s;position:relative}
+.tabbar button.on{color:var(--brand);font-weight:600}
+.tabbar button.on svg{stroke-width:2.1}
+.tabbar .nb{position:absolute;top:-1px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid #fff}
+
+/* ================= primitives ================= */
+.row{display:flex;align-items:center}
+.between{display:flex;align-items:center;justify-content:space-between}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.small{font-size:12px}.bold{font-weight:600}
+.card{background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(14,27,24,.03)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec h3{font-size:14px;margin:0;font-weight:650;letter-spacing:.1px}
+.sec span{font-size:11px;color:var(--faint)}
+.btn{
+  width:100%;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14.5px;font-weight:600;flex:1 1 auto;transition:transform .12s;
+}
+.btn:active{transform:scale(.975)}
+.btn.pri{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(11,122,107,.26)}
+.btn.gho{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn.sm{height:38px;font-size:13px;border-radius:11px;flex:none;padding:0 16px;width:auto}
+.navbar{flex:none;display:flex;align-items:center;gap:10px;padding:2px 14px 10px;background:var(--bg);position:relative;z-index:5}
+.nav-ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--ink2);margin-left:-4px}
+.nav-ic:active{background:#E9EEEB}
+.nav-title{font-size:16px;font-weight:650;flex:1}
+.nav-right{display:flex;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;background:var(--brand-soft);color:var(--brand-d);font-weight:600}
+.pill.gold{background:var(--gold-soft);color:#8A5D12}
+.pill.gray{background:#F1F5F3;color:#6C7C77;font-weight:500}
+
+/* ================= role / login ================= */
+.role-wrap{flex:1;display:flex;flex-direction:column;background:#F5F7F6}
+.role-top{
+  padding:36px 26px 26px;color:#fff;flex:none;position:relative;overflow:hidden;
+  background:linear-gradient(158deg,#0E8C79 0%,#0B7A6B 45%,#075E53 100%);
+  border-radius:0 0 30px 30px;box-shadow:0 16px 34px rgba(7,80,74,.18);
+}
+.role-top:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 68%)}
+.role-mark{
+  width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;backdrop-filter:blur(6px);
+}
+.role-top h1{font-size:26px;line-height:1.32;margin:18px 0 8px;letter-spacing:-.4px;font-weight:700;white-space:pre-line}
+.role-top p{font-size:12.5px;opacity:.82;margin:0;line-height:1.6}
+.role-body{padding:18px 20px 0;flex:1;display:flex;flex-direction:column}
+.role-card{
+  width:100%;text-align:left;background:#fff;border-radius:18px;padding:17px;display:flex;align-items:center;gap:14px;
+  border:1.5px solid transparent;box-shadow:0 6px 20px rgba(14,27,24,.07);margin-bottom:12px;transition:.15s;
+}
+.role-card:active{transform:scale(.985)}
+.role-card.co{border-color:#CDE6E0}
+.role-card.pe{border-color:#E4E0F5}
+.role-card .ic{
+  width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;
+  background:var(--brand-soft);color:var(--brand);
+}
+.role-card.pe .ic{background:#F1EEFC;color:#6B4FD1}
+.role-card h4{font-size:16px;margin:0 0 4px;font-weight:650}
+.role-card p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.5}
+.role-card .ar{color:#C3CDC9;flex:none}
+.role-feats{margin-top:4px;padding:2px 4px 0}
+.role-feats div{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.role-feats div svg{color:var(--brand);flex:none;margin-top:1px}
+.role-feats b{color:var(--ink2);font-weight:600}
+.langpick{margin-top:auto;padding:14px 0 4px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.langpick span{font-size:10px;color:var(--faint);letter-spacing:.5px}
+.langseg{display:flex;background:#EDF2F0;border-radius:11px;padding:3px;gap:2px}
+.langseg button{padding:7px 15px;border-radius:9px;font-size:11.5px;color:#6C7C77;transition:.14s}
+.langseg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(14,27,24,.1)}
+.langseg button[data-id="km"]{font-family:var(--km);font-size:13.5px;line-height:1.7}
+/* 高棉文整体字号补偿 */
+body.lang-km .role-card p,body.lang-km .role-feats div{font-size:12.5px;line-height:1.75}
+body.lang-km .role-card h4{font-size:17px;line-height:1.6}
+body.lang-km .role-top p{font-size:13.5px;line-height:1.75}
+body.lang-km .role-foot,body.lang-km .login-foot{font-size:11px;line-height:1.75}
+body.lang-km .mkt-sub{font-size:12px;line-height:1.7}
+body.lang-km .chip{font-size:12px;line-height:1.6}
+body.lang-km .pcard-name p{font-size:12px;line-height:1.6}
+body.lang-km .pintro{font-size:12.5px;line-height:1.75}
+body.lang-km .tag{font-size:11px;line-height:1.6}
+body.lang-km .pfoot span{font-size:11px;line-height:1.6}
+body.lang-km .block p{font-size:13px;line-height:1.9}
+body.lang-km .block-h h4{font-size:13.5px;line-height:1.6}
+body.lang-km .chipx{font-size:11.5px;line-height:1.6}
+body.lang-km .login-wrap .sub{font-size:13px;line-height:1.75}
+body.lang-km .auth{font-size:14.5px}
+body.lang-km .lrow2 p{font-size:12px;line-height:1.6}
+body.lang-km .mrow b{font-size:13px}
+body.lang-km .sec h3{font-size:14.5px}
+body.lang-km .tabbar button{font-size:10.5px}
+body.lang-km .searchbar input{font-size:13px}
+body.lang-km .sheet-sub{font-size:12px;line-height:1.75}
+body.lang-km .role-chip,body.lang-km .role-chip button{font-size:12px}
+body.lang-km .pill{font-size:11px;line-height:1.6;padding:2px 7px}
+.role-foot{text-align:center;font-size:10.5px;color:var(--faint);padding:12px 6px 22px;line-height:1.6}
+
+.login-wrap{flex:1;display:flex;flex-direction:column;padding:6px 22px 24px;background:#fff}
+.login-back{align-self:flex-start;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink2);margin-left:-6px}
+.login-logo{
+  width:54px;height:54px;border-radius:17px;margin:14px 0 18px;
+  background:linear-gradient(145deg,#14A08C,#0B7A6B 55%,#075E53);color:#fff;font-size:22px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(11,122,107,.3);
+}
+.login-wrap h2{font-size:24px;margin:0 0 6px;letter-spacing:-.3px}
+.login-wrap .sub{font-size:12.5px;color:var(--muted);margin:0 0 22px;line-height:1.6}
+.role-chip{
+  display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-d);
+  border-radius:20px;padding:5px 10px;font-size:11px;font-weight:600;margin-bottom:18px;align-self:flex-start;
+}
+.role-chip{transition:.14s}
+.role-chip:active{transform:scale(.98)}
+.auth{
+  width:100%;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:14px;font-weight:600;margin-bottom:11px;border:1px solid transparent;transition:.14s;
+}
+.auth:active{transform:scale(.985)}
+.auth.gg{background:#fff;border-color:#DDE3E1;color:#2B3A36}
+.auth.fb{background:var(--fb);color:#fff}
+.auth.ph{background:#F3F6F5;color:#2B3A36}
+.auth .lg{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.login-sep{display:flex;align-items:center;gap:10px;color:#A9B5B1;font-size:10.5px;margin:14px 0 4px}
+.login-sep:before,.login-sep:after{content:"";height:1px;background:var(--line);flex:1}
+.login-stats{display:flex;margin-top:24px;padding:16px 0 4px;border-top:1px solid #F1F5F3}
+.login-stats div{flex:1;text-align:center;border-right:1px solid #F1F5F3}
+.login-stats div:last-child{border:none}
+.login-stats b{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin-bottom:2px}
+.login-stats span{font-size:9.5px;color:var(--faint)}
+.login-foot{margin-top:auto;text-align:center;font-size:10px;color:#A9B5B1;line-height:1.6;padding-top:24px}
+
+/* ================= market ================= */
+.mkt-head{padding:6px 0 12px}
+.mkt-top{display:flex;align-items:flex-start;justify-content:space-between}
+.mkt-title{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.mkt-sub{font-size:11.5px;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:4px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#14A08C,#075E53);color:#fff;font-weight:650;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(11,122,107,.3)}
+.icon-btn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);position:relative}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid #fff}
+.searchbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;height:42px;color:#A9B5B1}
+.searchbar input{flex:1;border:none;outline:none;font-size:12.5px;color:var(--ink);background:transparent;min-width:0}
+.searchbar input::placeholder{color:#A9B5B1}
+.searchbar .clr{width:18px;height:18px;border-radius:50%;background:#E7EDEA;color:#7C8B86;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:11px 0 13px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;font-size:11px;padding:6px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);color:#4C5F59}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+
+.pcard{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:10px;transition:.14s}
+.pcard:active{transform:scale(.993)}
+.pcard-top{display:flex;gap:11px;align-items:center}
+.pav{width:46px;height:46px;border-radius:15px;color:#fff;font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center;flex:none}
+.pcard-name{flex:1;min-width:0}
+.pcard-name h4{margin:0 0 4px;font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.pcard-name p{margin:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pay{font-size:13.5px;font-weight:700;color:#B4601B;flex:none}
+.pay small{font-size:9.5px;font-weight:500;color:#A98B6A}
+.pintro{
+  font-size:11.5px;color:#4C5F59;line-height:1.65;margin:10px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ptags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.tag{font-size:10px;padding:3px 7px;border-radius:7px;background:#F4F7F6;color:#4C5F59;border:1px solid #EDF2F0}
+.tag.hi{background:var(--brand-soft);color:var(--brand-d);border-color:#D3E9E3}
+.pfoot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.pfoot span{font-size:10px;color:var(--faint);display:flex;align-items:center;gap:4px}
+.mini-btn{padding:6px 12px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:600;flex:none}
+.empty{text-align:center;padding:44px 20px;color:var(--faint)}
+.empty b{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.empty span{font-size:11px}
+
+/* ================= profile ================= */
+.cover{height:118px;position:relative;overflow:hidden}
+.cover .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14);right:-70px;top:-110px}
+.cover .back,.cover .more{
+  position:absolute;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.22);
+  color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);z-index:3;
+}
+.cover .back{left:12px}.cover .more{right:12px}
+.cover .co-mark{
+  position:absolute;left:18px;bottom:14px;width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.4);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.pro-head{padding:0 18px;margin-top:-26px;position:relative;z-index:2}
+.pro-avatar{
+  width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:#0B7A6B;color:#fff;
+  font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(14,27,24,.16);margin-bottom:10px;
+}
+.pro-name{font-size:20px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px}
+.pro-head .line{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.pro-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chipx{font-size:10.5px;padding:4px 9px;border-radius:8px;background:#F2F6F5;color:#3D504A;border:1px solid #E9EFED}
+.chipx b{color:var(--brand-d)}
+.block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.block-h{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.block-h h4{margin:0;font-size:12.5px;font-weight:650}
+.block-h .trtag{
+  margin-left:auto;font-size:9.5px;color:var(--faint);display:flex;align-items:center;gap:3px;
+  background:#F6F9F8;padding:2px 6px;border-radius:6px;
+}
+.block p{margin:0;font-size:12.5px;line-height:1.8;color:#3D504A}
+.photoRow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
+.photoRow div{aspect-ratio:1.15;border-radius:10px;position:relative;overflow:hidden}
+.photoRow div:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.18))}
+.jobrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F3F6F5;width:100%;text-align:left}
+.jobrow:last-child{border-bottom:none}
+.jobrow b{font-size:12.5px;display:block;margin-bottom:3px;font-weight:600}
+.jobrow span{font-size:10.5px;color:var(--muted)}
+.jobrow em{font-style:normal;font-size:12.5px;font-weight:700;color:#B4601B;margin-left:auto;flex:none}
+
+/* ================= chat ================= */
+.chat-head{display:flex;align-items:center;gap:10px;padding:2px 14px 9px;flex:none;background:var(--bg)}
+.chat-head .cav{width:38px;height:38px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:650;font-size:14px;flex:none}
+.chat-head h4{margin:0;font-size:14px;display:flex;align-items:center;gap:5px}
+.chat-head p{margin:3px 0 0;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.chat-head .more{margin-left:auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+.chat-head .more:active{background:#E9EEEB}
+.lbar{
+  margin:0 14px 8px;flex:none;display:flex;align-items:center;gap:6px;background:#F0F8F5;border:1px solid #DCEDE7;
+  color:#2A5C52;border-radius:10px;padding:7px 10px;font-size:10.5px;
+}
+.lbar b{font-weight:650}
+.lbar .go{margin-left:auto;display:flex;align-items:center;gap:2px;color:var(--brand);font-weight:600;flex:none}
+.msgs{padding:4px 14px 10px;display:flex;flex-direction:column;gap:10px;min-height:100%;justify-content:flex-end}
+.chat-scroll{display:flex;flex-direction:column}
+.msg{max-width:86%;display:flex;flex-direction:column;gap:4px}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.bubble{
+  background:#fff;border:1px solid var(--line);border-radius:15px;padding:9px 11px;
+  box-shadow:0 1px 3px rgba(14,27,24,.04);word-break:break-word;
+}
+.msg.me .bubble{background:var(--brand);border-color:var(--brand);color:#fff}
+.bt{font-size:13px;line-height:1.65}
+.bt.ar{font-size:14.5px}
+.bt.km{font-size:14.5px;line-height:1.9}
+.msg.me .bt{color:#fff}
+.btr{
+  margin-top:6px;padding-top:6px;border-top:1px dashed rgba(14,27,24,.15);
+  font-size:12px;line-height:1.65;color:#4C5F59;
+}
+.msg.me .btr{border-top-color:rgba(255,255,255,.28);color:rgba(255,255,255,.92)}
+.btr .lab{font-size:9px;opacity:.65;display:flex;align-items:center;gap:3px;margin-bottom:3px;letter-spacing:.3px}
+.ctime{font-size:9px;color:#B3BEB9;padding:0 3px}
+.voice-tag{font-size:9.5px;display:flex;align-items:center;gap:3px;opacity:.7;margin-bottom:4px}
+.msg.me .voice-tag{color:rgba(255,255,255,.8)}
+.composer{flex:none;background:#fff;border-top:1px solid var(--line);padding:9px 12px 12px}
+.composer .hintline{font-size:9.5px;color:var(--faint);margin:0 2px 7px;display:block;line-height:1.55}
+.composer .hintline svg{vertical-align:-1.5px;margin-right:2px}
+.crow2{display:flex;align-items:center;gap:8px}
+.mode{display:flex;background:#F1F5F3;border-radius:10px;padding:3px;flex:none}
+.mode button{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8A9893}
+.mode button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(14,27,24,.1)}
+.cinput{
+  flex:1;min-width:0;height:40px;border:1px solid var(--line);background:#F7FAF9;border-radius:12px;
+  padding:0 12px;font-size:12.5px;outline:none;color:var(--ink);
+}
+.cinput:focus{border-color:#9FD3C7;background:#fff}
+.sendbtn{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(11,122,107,.28)}
+.voicebar{
+  flex:1;height:40px;border-radius:12px;background:var(--brand-soft);border:1px solid #CFE7E1;color:var(--brand-d);
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:600;
+  overflow:hidden;white-space:nowrap;
+}
+.voicebar.rec{background:#FDECEA;border-color:#F3C9C4;color:#B03A31}
+.wave{display:flex;align-items:center;gap:2.5px;height:16px}
+.wave i{width:3px;border-radius:2px;background:currentColor;height:5px;animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}
+.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+@keyframes wv{0%,100%{height:4px}50%{height:15px}}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:#D14343;animation:blink 1s infinite;flex:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ================= list / me ================= */
+.lrow2{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 13px;margin-bottom:8px;width:100%;text-align:left}
+.lrow2 .cav{width:44px;height:44px;border-radius:13px;color:#fff;font-weight:650;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.lrow2 .cb{flex:1;min-width:0}
+.lrow2 h4{margin:0 0 4px;font-size:13px;display:flex;align-items:center;gap:5px}
+.lrow2 p{margin:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow2 .ct{font-size:9.5px;color:var(--faint);align-self:flex-start;margin-top:3px}
+.me-card{border-radius:20px;padding:18px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.me-card:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1)}
+.me-top{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
+.me-av{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:650}
+.me-top h3{margin:0 0 4px;font-size:17px}
+.me-top p{margin:0;font-size:11px;opacity:.82}
+.me-stats{display:flex;margin-top:16px;position:relative;z-index:1}
+.me-stats div{flex:1;text-align:center;border-right:1px solid rgba(255,255,255,.18)}
+.me-stats div:last-child{border:none}
+.me-stats b{display:block;font-size:16px;font-weight:700}
+.me-stats span{font-size:9.5px;opacity:.75}
+.mrow{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid #F2F6F4;width:100%;text-align:left}
+.mrow:last-child{border-bottom:none}
+.mrow .mi{width:32px;height:32px;border-radius:10px;background:#F4F7F6;color:#4C5F59;display:flex;align-items:center;justify-content:center;flex:none}
+.mrow b{font-size:12.5px;font-weight:500;flex:1}
+.mrow span{font-size:10.5px;color:var(--faint)}
+.mrow span i{font-style:normal}
+.mrow span i.f-km{font-size:13px}
+.mrow span i.f-hi,.mrow span i.f-bn{font-size:12px}
+.mrow span i.f-ar{font-size:12.5px}
+
+/* ================= overlays ================= */
+.layer{position:absolute;inset:0;z-index:70;display:none}
+.layer.on{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(8,20,17,.44);animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;
+  padding:8px 18px 22px;animation:up .26s cubic-bezier(.22,.9,.3,1);max-height:88%;overflow-y:auto;
+}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.grabber{width:38px;height:4px;border-radius:3px;background:#DCE4E1;margin:0 auto 14px}
+.sheet-title{font-size:16px;font-weight:650;margin:0 0 4px}
+.sheet-sub{font-size:11px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+.toast-layer{position:absolute;left:0;right:0;bottom:100px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none}
+.toast{
+  background:rgba(14,27,24,.94);color:#fff;font-size:12px;padding:10px 16px;border-radius:22px;
+  box-shadow:0 10px 26px rgba(0,0,0,.24);animation:tin .22s ease;max-width:84%;text-align:center;line-height:1.5;
+}
+@keyframes tin{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* language sheet */
+.lsides{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.lside{
+  flex:1;text-align:left;background:#F6F9F8;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;
+}
+.lside.on{border-color:var(--brand);background:#F1FAF7}
+.lside span{display:block;font-size:9.5px;color:var(--faint);margin-bottom:3px}
+.lside b{font-size:14px;font-weight:650;line-height:1.7;display:block;padding-bottom:1px}
+.lside b.f-km{font-size:17px}
+.lside b.f-hi,.lside b.f-bn{font-size:15.5px}
+.lside b.f-ar{font-size:16px}
+.lside.on b{color:var(--brand-d)}
+.larrow{color:#C3CDC9;flex:none}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lchip{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;border:1.5px solid var(--line);
+  background:#fff;text-align:left;transition:.12s;
+}
+.lchip.on{border-color:var(--brand);background:#F1FAF7}
+.lchip b{font-size:12.5px;font-weight:600;flex:1;min-width:0;white-space:nowrap;line-height:1.6;padding:1px 0}
+.lchip b.f-km{font-size:15px}
+.lchip b.f-hi,.lchip b.f-bn,.lchip b.f-ar{font-size:14px}
+.lchip span{font-size:9.5px;color:var(--faint);flex:none}
+.lchip .rtl{font-size:8px;padding:1px 4px;border-radius:4px;background:#F1F5F3;color:#8A9893;flex:none}
+.switchrow{display:flex;align-items:center;gap:10px;padding:12px 0 2px;margin-top:12px;border-top:1px solid #F2F6F4}
+.switchrow b{font-size:12.5px;font-weight:500;flex:1}
+.sw{width:42px;height:25px;border-radius:14px;background:#DCE4E1;position:relative;transition:.18s;flex:none}
+.sw i{position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.18s}
+.sw.on{background:var(--brand)}
+.sw.on i{left:19.5px}
+.opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;margin-bottom:8px}
+.opt.on{border-color:var(--brand);background:#F2FAF7}
+.opt .fl{width:34px;height:34px;border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:650;font-size:13px;flex:none}
+.opt b{font-size:12.5px;display:block;margin-bottom:2px}
+.opt span{font-size:10.5px;color:var(--muted)}
+.opt .ck{margin-left:auto;color:var(--brand)}
+
+@media(max-width:1040px){
+  .shell{grid-template-columns:1fr}
+  .rail{display:none}
+  .stage{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">职</div>
+      <div>
+        <h1>职桥 JobBridge</h1>
+        <p>CAMBODIA · HIRING MARKETPLACE</p>
+      </div>
+    </div>
+
+    <div class="rsec">以谁的身份预览</div>
+    <div class="roleSwitch" id="roleSwitch"></div>
+
+    <div class="rsec">原型流程</div>
+    <div class="steps" id="steps"></div>
+
+    <div class="railnote">
+      <h4>评审备忘</h4>
+      <ul>
+        <li>登录只做身份分流，不做简历导入</li>
+        <li>市场首屏必须能搜，蓝领用户没耐心翻页</li>
+        <li>个人页是「自我介绍」，字段比简历轻</li>
+        <li>界面语言与聊天翻译语言相互独立</li>
+        <li>语音必须先转文字再发送，避免误发</li>
+        <li>高棉文 / 阿拉伯语需单独字号与 RTL 处理</li>
+      </ul>
+    </div>
+
+    <div class="railfoot">iPhone 18 Pro Max · 9:16 · 440 × 782 pt<br>纯前端交互原型 · 无后端依赖</div>
+  </aside>
+
+  <main class="stage">
+    <div class="phone-wrap" id="phoneWrap">
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen" id="screen">
+          <div class="statusbar">
+            <span id="clock">9:41</span>
+            <span class="sb-icons">
+              <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.9 7.2a6.2 6.2 0 0 1 8.2 0"/><circle cx="8" cy="10.2" r="1.05" fill="currentColor" stroke="none"/></svg>
+              <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity=".38"/><rect x="2" y="2" width="16.5" height="8" rx="2" fill="currentColor"/><path d="M23.4 4.1v3.8a2 2 0 0 0 0-3.8z" fill="currentColor" fill-opacity=".45"/></svg>
+            </span>
+          </div>
+          <div class="app" id="app"></div>
+          <div class="tabbar" id="tabbar"></div>
+          <div class="homebar"><i></i></div>
+          <div class="layer" id="layer"></div>
+          <div class="toast-layer" id="toasts"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   职桥 JobBridge — 招聘市场 + 实时翻译 交互原型
+   界面语言：中文 / English / ខ្មែរ
+   ========================================================= */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  ui:'zh',
+  role:'company',
+  screen:'role', tab:'market',
+  q:'', filter:'all',
+  detail:null, chatId:null,
+  myLang:'zh', partnerLang:'km', autoTr:true,
+  pickSide:'partner',
+  mode:'text', rec:false, recSec:0, recognizing:false,
+  draft:'', threads:{}, fav:{}
+};
+const HIST = [];
+
+/* ---------------- 文案 ---------------- */
+const UI = {
+zh:{
+  uiLang:'界面语言', done:'完成', close:'关闭', cancel:'取消', mkTab:'市场',
+  roleTitle:'找工作，\n还是找人？',
+  roleSub:'柬 · 英 · 中 实时翻译，和对方用各自的语言聊',
+  roleCoT:'我是企业 · 我要招人', roleCoD:'浏览人才市场，直接和求职者聊',
+  rolePeT:'我是个人 · 我要找工作', rolePeD:'浏览招工市场，直接和老板聊',
+  feat1:'9 种语言实时翻译 · 对话更方便',
+  feat2:'直接和对方聊 · 没有中介，不用投简历',
+  feat3:'身份已核验 · 企业和个人都需实名',
+  roleTerms:'继续即表示同意《服务条款》与《隐私政策》',
+  roleLogin:'支持 Google · Facebook · 手机号 登录',
+  loginTitle:'登录 / 注册', loginSub:'选一种方式继续',
+  chipCo:'企业身份 · 招人', chipPe:'个人身份 · 找工作', switchTxt:'切换',
+  authGoogle:'使用 Google 继续', authFb:'使用 Facebook 继续', authPhone:'使用手机号登录',
+  loginSep:'登录后即可进入市场', loginFoot:'遇到问题？联系客服',
+  stat1:'已认证企业', stat2:'每日新增岗位', stat3:'平均回复',
+  stat1v:'1,280', stat2v:'300+', stat3v:'5 分钟',
+  mkCo:'人才市场', mkPe:'招工市场',
+  mkSubCo:'金边 · 今日新增 24 位求职者', mkSubPe:'金边 · 今日新增 18 个岗位',
+  searchCo:'搜索姓名 / 技能 / 地区', searchPe:'搜索岗位 / 公司 / 技能',
+  fAll:'全部', fZh:'会中文', fFactory:'工厂经验', fNow:'可立即到岗',
+  fStay:'包吃住', fUrgent:'急招',
+  emptyT:'没有找到匹配的结果', emptyD:'换个关键词，或清空筛选试试',
+  endCo:'已展示全部匹配人才', endPe:'已经到底了 · 明天再来看看',
+  chatBtn:'沟通', online:'在线', perMonth:'/月', yrs:'{n} 年经验',
+  secIntro:'自我介绍', secSkills:'技能', secLangs:'语言能力',
+  trFrom:'译自 {x}', selfEdited:'资料由本人编辑', fav:'收藏', faved:'已收藏',
+  startChat:'发起沟通', ageT:'{n} 岁',
+  verified:'已认证', openRoles:'{n} 个在招岗位', founded:'成立 {y}',
+  secAbout:'公司介绍', secJobs:'在招岗位', secEnv:'工作环境', fullTime:'全职',
+  avgReply:'平均 5 分钟回复', nJobs:'{n} 个在招岗位',
+  trSettings:'翻译设置',
+  trSub:'先选要修改的一侧，再选语言。只影响你看到的译文，对方看到的仍是他的语言。',
+  partnerLang:'对方语言', myLang:'我的语言', autoTr:'自动翻译',
+  translated:'译文', otherSees:'对方看到', sameLang:'同语言，无需翻译',
+  inputPh:'输入消息…', send:'发送',
+  voiceHint:'点击说话，自动转文字', recording:'正在录音 {s}s · 点击结束',
+  recognizing:'识别中…', voiceToText:'语音转文字',
+  sendHint:'以 {a} 发送，对方看到 {b} 版本',
+  sentToast:'已发送 · 对方将看到 {b} 译文',
+  willSee:'对方将看到 {b} 译文', demoTr:'演示环境不接入翻译引擎',
+  emptyMsg:'先输入内容', recDone:'已转为文字，可编辑后发送', langChanged:'已切换为 {x}',
+  msgTitle:'消息', searchChat:'搜索会话', newTag:'新',
+  chatNote:'会话按「对方语言 → 我的语言」实时翻译，切换语言不会影响对方看到的内容。',
+  meTitle:'我的', badgeCo:'企业', badgePe:'个人',
+  statChatsCo:'收到沟通', statViewsPe:'被查看', statJobs:'在招岗位', statChatsPe:'沟通中',
+  statTeam:'团队规模', statExp:'年经验',
+  rowProfileCo:'企业资料', rowProfilePe:'我的介绍', rowProfileValCo:'已认证', rowProfileValPe:'已完善 80%',
+  rowTrans:'翻译设置', rowNotif:'通知', rowPrivacy:'隐私与安全',
+  switchIdentity:'切换身份（企业 / 个人）', logout:'退出登录',
+  tLoginOk:'登录成功 · 欢迎回来', tGoogle:'正在跳转 Google 授权…',
+  tFb:'正在跳转 Facebook 授权…', tPhone:'正在发送验证码…',
+  tNotif:'3 条新消息 · 1 位新候选人', tDemo:'原型演示',
+  tShare:'已生成分享卡片（原型演示）', tFav:'已收藏', tUnfav:'已取消收藏',
+  tLoggedOut:'已退出登录', uiChanged:'界面语言已切换',
+  uiSub:'切换后立即生效，只影响界面文字',
+  lvNative:'母语', lvBasic:'基础', lvSimple:'简单', lvFluent:'流利',
+  lvReadWrite:'读写', lvSpoken:'口语', lvDaily:'日常'
+},
+en:{
+  uiLang:'Language', done:'Done', close:'Close', cancel:'Cancel', mkTab:'Market',
+  roleTitle:'Looking for work,\nor looking for people?',
+  roleSub:'Khmer · English · Chinese, translated live so both sides read their own language',
+  roleCoT:'I am a company · Hiring', roleCoD:'Browse talent and chat directly',
+  rolePeT:'I am a job seeker', rolePeD:'Browse jobs and chat directly',
+  feat1:'Live translation in 9 languages · Easier conversations',
+  feat2:'Talk directly · No agencies, no resume uploads',
+  feat3:'Verified identities · Both sides are real-name checked',
+  roleTerms:'By continuing you agree to the Terms and Privacy Policy',
+  roleLogin:'Google · Facebook · Phone number sign-in',
+  loginTitle:'Sign in', loginSub:'Choose a way to continue',
+  chipCo:'Company · Hiring', chipPe:'Job seeker', switchTxt:'Switch',
+  authGoogle:'Continue with Google', authFb:'Continue with Facebook', authPhone:'Sign in with phone number',
+  loginSep:'You can enter the market right after signing in', loginFoot:'Need help? Contact support',
+  stat1:'Verified companies', stat2:'New jobs daily', stat3:'Avg. reply',
+  stat1v:'1,280', stat2v:'300+', stat3v:'5 min',
+  mkCo:'Talent market', mkPe:'Job market',
+  mkSubCo:'Phnom Penh · 24 new candidates today', mkSubPe:'Phnom Penh · 18 new jobs today',
+  searchCo:'Search name / skill / area', searchPe:'Search job / company / skill',
+  fAll:'All', fZh:'Speaks Chinese', fFactory:'Factory experience', fNow:'Available now',
+  fStay:'Food & lodging', fUrgent:'Urgent',
+  emptyT:'No matches found', emptyD:'Try another keyword or clear the filters',
+  endCo:'That is everyone for now', endPe:'You have reached the end · Check back tomorrow',
+  chatBtn:'Chat', online:'Online', perMonth:'/mo', yrs:'{n} yrs exp',
+  secIntro:'About me', secSkills:'Skills', secLangs:'Languages',
+  trFrom:'Translated from {x}', selfEdited:'Profile written by the candidate', fav:'Save', faved:'Saved',
+  startChat:'Start chat', ageT:'{n} yrs',
+  verified:'Verified', openRoles:'{n} open roles', founded:'Founded {y}',
+  secAbout:'About the company', secJobs:'Open roles', secEnv:'Workplace', fullTime:'Full-time',
+  avgReply:'Replies in ~5 min', nJobs:'{n} open roles',
+  trSettings:'Translation',
+  trSub:'Pick a side, then a language. This only changes what you read — the other side keeps their own language.',
+  partnerLang:'Their language', myLang:'My language', autoTr:'Auto-translate',
+  translated:'Translation', otherSees:'They see', sameLang:'Same language, no translation needed',
+  inputPh:'Type a message…', send:'Send',
+  voiceHint:'Tap to speak, converted to text', recording:'Recording {s}s · tap to stop',
+  recognizing:'Transcribing…', voiceToText:'Voice to text',
+  sendHint:'Sending in {a}, they read it in {b}',
+  sentToast:'Sent · they will see it in {b}',
+  willSee:'They will see it in {b}', demoTr:'Translation engine not connected in this demo',
+  emptyMsg:'Type something first', recDone:'Converted to text — edit before sending', langChanged:'Switched to {x}',
+  msgTitle:'Messages', searchChat:'Search chats', newTag:'New',
+  chatNote:'Chats are translated from their language into yours. Switching never changes what they see.',
+  meTitle:'Me', badgeCo:'Company', badgePe:'Job seeker',
+  statChatsCo:'Chats received', statViewsPe:'Profile views', statJobs:'Open roles', statChatsPe:'Chats',
+  statTeam:'Team size', statExp:'Years exp',
+  rowProfileCo:'Company profile', rowProfilePe:'My profile', rowProfileValCo:'Verified', rowProfileValPe:'80% complete',
+  rowTrans:'Translation', rowNotif:'Notifications', rowPrivacy:'Privacy & security',
+  switchIdentity:'Switch identity (company / job seeker)', logout:'Log out',
+  tLoginOk:'Signed in · welcome back', tGoogle:'Opening Google sign-in…',
+  tFb:'Opening Facebook sign-in…', tPhone:'Sending verification code…',
+  tNotif:'3 new messages · 1 new candidate', tDemo:'Prototype demo',
+  tShare:'Share card created (demo)', tFav:'Saved', tUnfav:'Removed from saved',
+  tLoggedOut:'Signed out', uiChanged:'Language updated',
+  uiSub:'Applies immediately to the interface only',
+  lvNative:'Native', lvBasic:'Basic', lvSimple:'Simple', lvFluent:'Fluent',
+  lvReadWrite:'Reading/writing', lvSpoken:'Spoken', lvDaily:'Daily'
+},
+km:{
+  uiLang:'ភាសាប្រើប្រាស់', done:'រួចរាល់', close:'បិទ', cancel:'បោះបង់', mkTab:'ទីផ្សារ',
+  roleTitle:'រកការងារ\nឬរកមនុស្ស?',
+  roleSub:'ខ្មែរ · អង់គ្លេស · ចិន បកប្រែភ្លាមៗ និយាយភាសារបស់ខ្លួន',
+  roleCoT:'ខ្ញុំជាក្រុមហ៊ុន · ជ្រើសរើស', roleCoD:'មើលទីផ្សារជំនាញ និងជជែកជាមួយអ្នករកការងារ',
+  rolePeT:'ខ្ញុំជាអ្នករកការងារ', rolePeD:'មើលទីផ្សារការងារ និងជជែកជាមួយនិយោជក',
+  feat1:'បកប្រែ ៩ ភាសាភ្លាមៗ · ងាយស្រួលជជែក',
+  feat2:'ជជែកផ្ទាល់ · គ្មានឈ្មោះជាកណ្តាល មិនត្រូវផ្ញើប្រវត្តិរូប',
+  feat3:'ផ្ទៀងផ្ទាត់អត្តសញ្ញាណ · ទាំងក្រុមហ៊ុន និងបុគ្គល',
+  roleTerms:'ការបន្តមានន័យថាអ្នកយល់ព្រមលក្ខខណ្ឌ និងគោលការណ៍ឯកជនភាព',
+  roleLogin:'គាំទ្រ Google · Facebook · លេខទូរស័ព្ទ',
+  loginTitle:'ចូល / ចុះឈ្មោះ', loginSub:'ជ្រើសរើសវិធីបន្ត',
+  chipCo:'ក្រុមហ៊ុន · ជ្រើសរើស', chipPe:'អ្នករកការងារ', switchTxt:'ប្តូរ',
+  authGoogle:'បន្តជាមួយ Google', authFb:'បន្តជាមួយ Facebook', authPhone:'ចូលដោយលេខទូរស័ព្ទ',
+  loginSep:'ចូលរួចហើយអាចចូលទីផ្សារបាន', loginFoot:'មានបញ្ហា? ទាក់ទងសេវាអតិថិជន',
+  stat1:'ក្រុមហ៊ុនផ្ទៀងផ្ទាត់', stat2:'ការងារថ្មីរាល់ថ្ងៃ', stat3:'ឆ្លើយតបមធ្យម',
+  stat1v:'១,២៨០', stat2v:'៣០០+', stat3v:'៥ នាទី',
+  mkCo:'ទីផ្សារជំនាញ', mkPe:'ទីផ្សារការងារ',
+  mkSubCo:'ភ្នំពេញ · អ្នករកការងារថ្មី ២៤ នាក់ថ្ងៃនេះ', mkSubPe:'ភ្នំពេញ · ការងារថ្មី ១៨ ថ្ងៃនេះ',
+  searchCo:'ស្វែងរកឈ្មោះ / ជំនាញ / តំបន់', searchPe:'ស្វែងរកការងារ / ក្រុមហ៊ុន / ជំនាញ',
+  fAll:'ទាំងអស់', fZh:'ចេះចិន', fFactory:'បទពិសោធន៍រោងចក្រ', fNow:'ចាប់ផ្តើមភ្លាម',
+  fStay:'អាហារ+ស្នាក់', fUrgent:'បន្ទាន់',
+  emptyT:'រកមិនឃើញលទ្ធផល', emptyD:'សាកល្បងពាក្យផ្សេង ឬសម្អាតតម្រង',
+  endCo:'បង្ហាញអ្នកទាំងអស់ហើយ', endPe:'អស់ហើយ · សូមត្រឡប់មកថ្ងៃស្អែក',
+  chatBtn:'ជជែក', online:'អនឡាញ', perMonth:'/ខែ', yrs:'បទពិសោធន៍ {n} ឆ្នាំ',
+  secIntro:'អំពីខ្ញុំ', secSkills:'ជំនាញ', secLangs:'សមត្ថភាពភាសា',
+  trFrom:'បកប្រែពី {x}', selfEdited:'ព័ត៌មានសរសេរដោយខ្លួនឯង', fav:'រក្សាទុក', faved:'បានរក្សាទុក',
+  startChat:'ចាប់ផ្តើមជជែក', ageT:'អាយុ {n}',
+  verified:'ផ្ទៀងផ្ទាត់', openRoles:'មុខតំណែង {n}', founded:'បង្កើត {y}',
+  secAbout:'អំពីក្រុមហ៊ុន', secJobs:'មុខតំណែងកំពុងជ្រើស', secEnv:'បរិយាកាសការងារ', fullTime:'ពេញម៉ោង',
+  avgReply:'ឆ្លើយតបក្នុង ៥ នាទី', nJobs:'មុខតំណែង {n}',
+  trSettings:'ការកំណត់បកប្រែ',
+  trSub:'ជ្រើសរើសខាងមួយ បន្ទាប់មកភាសា។ វាប៉ះពាល់តែអ្វីដែលអ្នកឃើញ។',
+  partnerLang:'ភាសាគេ', myLang:'ភាសាខ្ញុំ', autoTr:'បកប្រែស្វ័យប្រវត្តិ',
+  translated:'ការបកប្រែ', otherSees:'គេឃើញ', sameLang:'ភាសាដូចគ្នា មិនត្រូវបកប្រែ',
+  inputPh:'សរសេរសារ…', send:'ផ្ញើ',
+  voiceHint:'ចុចនិយាយ បំប្លែងជាអក្សរ', recording:'កំពុងថត {s}s · ចុចដើម្បីបញ្ចប់',
+  recognizing:'កំពុងបំប្លែង…', voiceToText:'សំឡេងទៅអក្សរ',
+  sendHint:'ផ្ញើជា {a} គេឃើញជា {b}',
+  sentToast:'បានផ្ញើ · គេនឹងឃើញជា {b}',
+  willSee:'គេនឹងឃើញជា {b}', demoTr:'គំរូមិនភ្ជាប់ម៉ាស៊ីនបកប្រែ',
+  emptyMsg:'សូមសរសេរអ្វីមួយសិន', recDone:'បំប្លែងជាអក្សរហើយ កែបានមុនផ្ញើ', langChanged:'ប្តូរទៅ {x}',
+  msgTitle:'សារ', searchChat:'ស្វែងរកការសន្ទនា', newTag:'ថ្មី',
+  chatNote:'ការសន្ទនាបកប្រែពីភាសាគេទៅភាសាអ្នក។ ការប្តូរមិនប៉ះពាល់អ្វីដែលគេឃើញ។',
+  meTitle:'ខ្ញុំ', badgeCo:'ក្រុមហ៊ុន', badgePe:'អ្នករកការងារ',
+  statChatsCo:'ទទួលសារ', statViewsPe:'អ្នកមើល', statJobs:'មុខតំណែង', statChatsPe:'កំពុងជជែក',
+  statTeam:'ទំហំក្រុម', statExp:'ឆ្នាំបទពិសោធន៍',
+  rowProfileCo:'ព័ត៌មានក្រុមហ៊ុន', rowProfilePe:'ប្រវត្តិខ្ញុំ', rowProfileValCo:'ផ្ទៀងផ្ទាត់', rowProfileValPe:'បំពេញ ៨០%',
+  rowTrans:'ការបកប្រែ', rowNotif:'ការជូនដំណឹង', rowPrivacy:'ឯកជនភាព',
+  switchIdentity:'ប្តូរអត្តសញ្ញាណ (ក្រុមហ៊ុន / បុគ្គល)', logout:'ចាកចេញ',
+  tLoginOk:'ចូលបានហើយ · សូមស្វាគមន៍', tGoogle:'កំពុងបើក Google…',
+  tFb:'កំពុងបើក Facebook…', tPhone:'កំពុងផ្ញើកូដ…',
+  tNotif:'សារថ្មី ៣ · បេក្ខជនថ្មី ១', tDemo:'គំរូបង្ហាញ',
+  tShare:'បានបង្កើតកាតចែករំលែក (គំរូ)', tFav:'បានរក្សាទុក', tUnfav:'បានដកចេញ',
+  tLoggedOut:'បានចាកចេញ', uiChanged:'បានប្តូរភាសា',
+  uiSub:'អនុវត្តភ្លាមៗ ប៉ះពាល់តែអក្សរប្រព័ន្ធ',
+  lvNative:'កំណើត', lvBasic:'មូលដ្ឋាន', lvSimple:'បន្តិច', lvFluent:'ស្ទាត់',
+  lvReadWrite:'អានសរសេរ', lvSpoken:'និយាយ', lvDaily:'ប្រចាំថ្ងៃ'
+}
+};
+const t = (k, rep) => {
+  let s = (UI[S.ui] && UI[S.ui][k]) || UI.zh[k] || k;
+  if(rep) Object.keys(rep).forEach(x => { s = s.replace('{'+x+'}', rep[x]); });
+  return s;
+};
+
+/* ---------------- 语言 ---------------- */
+const LANGS = [
+  {c:'zh', native:'中文',      name:{zh:'中文',en:'Chinese',km:'ចិន'},       cls:''},
+  {c:'en', native:'English',   name:{zh:'英语',en:'English',km:'អង់គ្លេស'},  cls:''},
+  {c:'es', native:'Español',   name:{zh:'西班牙语',en:'Spanish',km:'អេស្ប៉ាញ'}, cls:''},
+  {c:'hi', native:'हिन्दी',     name:{zh:'印地语',en:'Hindi',km:'ហិណ្ឌូ'},    cls:'hi'},
+  {c:'ar', native:'العربية',   name:{zh:'阿拉伯语',en:'Arabic',km:'អារ៉ាប់'}, cls:'ar', rtl:true},
+  {c:'pt', native:'Português', name:{zh:'葡萄牙语',en:'Portuguese',km:'ព័រទុយហ្គាល់'}, cls:''},
+  {c:'bn', native:'বাংলা',      name:{zh:'孟加拉语',en:'Bengali',km:'បង់ក្លាដែស'}, cls:'bn'},
+  {c:'ru', native:'Русский',   name:{zh:'俄语',en:'Russian',km:'រុស្ស៊ី'},    cls:''},
+  {c:'km', native:'ខ្មែរ',      name:{zh:'高棉语',en:'Khmer',km:'ខ្មែរ'},      cls:'km'}
+];
+const L = c => LANGS.find(x => x.c === c) || LANGS[0];
+const lname = c => L(c).name[S.ui];
+const lvName = k => t('lv' + k.charAt(0).toUpperCase() + k.slice(1));
+
+/* ---------------- 内容三元组 ---------------- */
+const T3 = (zh, en, km) => ({zh, en, km});
+const tr = o => (o && (o[S.ui] || o.zh)) || '';
+
+/* ---------------- 人才 ---------------- */
+const PEOPLE = [
+  {id:'p1', name:'Sokha Chan', init:'S', color:'#0B7A6B', age:24, exp:2,
+   head:T3('普工 / 包装工 · 2 年制衣厂经验','General Worker / Packer · 2 yrs garment','កម្មករទូទៅ / វេចខ្ចប់ · រោងចក្រ ២ ឆ្នាំ'),
+   intro:T3('我在制衣厂做了两年包装，负责折衣、装箱和出货抽检。能配合加班，想找一份长期稳定的工厂工作。',
+            'I packed garments for two years — folding, boxing and pre-shipment checks. I can work overtime and want a stable factory job.',
+            'ខ្ញុំធ្វើការវេចខ្ចប់នៅរោងចក្រ ២ ឆ្នាំ ទទួលបន្ទុកបត់ វេចខ្ចប់ និងត្រួតពិនិត្យ។ អាចធ្វើការបន្ថែមម៉ោង។'),
+   tags:T3(['折衣打包','出货抽检','基础中文','可加班'],['Folding','QC check','Basic Chinese','Overtime OK'],['បត់/វេចខ្ចប់','ត្រួតពិនិត្យ','ចិនមូលដ្ឋាន','OT បាន']),
+   pay:'350', area:T3('金边 · 永盛','Phnom Penh · Yongsheng','ភ្នំពេញ · យ៉ុងសេង'),
+   avail:T3('随时到岗','Immediately','ភ្លាមៗ'), active:'now',
+   langs:[['km','native'],['zh','basic'],['en','simple']]},
+  {id:'p2', name:'Dara Kim', init:'D', color:'#2563EB', age:26, exp:1,
+   head:T3('中文客服 · 中英双语 · 打字快','Chinese support · bilingual · fast typing','សេវាអតិថិជនចិន · ពីរភាសា · វាយលឿន'),
+   intro:T3('做过一年在线客服，主要回复中国客户的订单和售后问题。打字快，能上晚班，希望在金边市区找一份办公室工作。',
+            'One year in online support, replying to Chinese customers about orders and after-sales. Fast typist, available for evening shifts.',
+            'ធ្វើសេវាអតិថិជនតាមអនឡាញ ១ ឆ្នាំ ឆ្លើយតបអតិថិជនចិន។ វាយលឿន អាចធ្វើវេនយប់។'),
+   tags:T3(['在线客服','中英双语','可上晚班','电脑熟练'],['Online support','Bilingual','Evening shift','Computer skills'],['សេវាអនឡាញ','ពីរភាសា','វេនយប់','កុំព្យូទ័រ']),
+   pay:'450', area:T3('金边 · BKK1','Phnom Penh · BKK1','ភ្នំពេញ · BKK1'),
+   avail:T3('1 周内','Within 1 week','ក្នុង ១ សប្តាហ៍'), active:'10m',
+   langs:[['km','native'],['zh','fluent'],['en','fluent']]},
+  {id:'p3', name:'Rith Sok', init:'R', color:'#7C3AED', age:29, exp:3,
+   head:T3('普工 / 搬运 · 可立即到岗','General worker / Porter · Available now','កម្មករ / លីសែង · ចាប់ផ្តើមភ្លាម'),
+   intro:T3('能吃苦，做过建筑工地和仓库搬运，体力好。希望找包吃住的岗位，加班多一点也可以。',
+            'Hard-working, with experience on construction sites and warehouse loading. Looking for a role with food and housing included.',
+            'ខ្ញុំមានកម្លាំង ធ្លាប់ធ្វើសំណង់ និងលីសែងនៅឃ្លាំង។ ចង់បានការងារដែលមានអាហារ និងកន្លែងស្នាក់។'),
+   tags:T3(['搬运','仓库','可加班','包吃住优先'],['Loading','Warehouse','Overtime OK','Housing preferred'],['លីសែង','ឃ្លាំង','OT បាន','ចង់បានអាហារ+ស្នាក់']),
+   pay:'300', area:T3('金边 · 机场附近','Phnom Penh · near airport','ភ្នំពេញ · ជិតព្រលានយន្តហោះ'),
+   avail:T3('随时到岗','Immediately','ភ្លាមៗ'), active:'1h',
+   langs:[['km','native'],['en','simple']]},
+  {id:'p4', name:'Srey Mom', init:'S', color:'#C9483F', age:27, exp:2,
+   head:T3('质检员 QC · 电子厂 2 年','QC inspector · 2 yrs electronics','អ្នកត្រួតពិនិត្យ QC · អេឡិចត្រូនិក ២ ឆ្នាំ'),
+   intro:T3('在电子厂做过两年 QC，会看简单英文作业指导书，熟悉抽检流程和不良品记录。做事细心。',
+            'Two years of QC in an electronics factory. Can read simple English SOPs and knows sampling and defect logging.',
+            'ធ្វើ QC នៅរោងចក្រអេឡិចត្រូនិក ២ ឆ្នាំ អាន SOP អង់គ្លេសបាន និងយល់ពីការត្រួតពិនិត្យ។'),
+   tags:T3(['QC 抽检','电子厂','英文 SOP','细心'],['QC sampling','Electronics','English SOP','Detail-oriented'],['QC','អេឡិចត្រូនិក','SOP អង់គ្លេស','យកចិត្តទុកដាក់']),
+   pay:'420', area:T3('干拉省 · 工业园','Kandal · Industrial Park','កណ្តាល · ឧទ្យានឧស្សាហកម្ម'),
+   avail:T3('2 周内','Within 2 weeks','ក្នុង ២ សប្តាហ៍'), active:'3h',
+   langs:[['km','native'],['en','readwrite'],['zh','simple']]},
+  {id:'p5', name:'Vibol Heng', init:'V', color:'#B4601B', age:33, exp:3,
+   head:T3('货车司机 · B 照 · 熟悉金边路线','Truck driver · B licence · city routes','អ្នកបើកឡានដឹកទំនិញ · ប័ណ្ណ B · ស្គាល់ផ្លូវ'),
+   intro:T3('有 B 照，开了三年小货车，熟悉金边市区和周边省份路线，无事故记录。可以跑长途，也能帮忙装卸。',
+            'B licence, three years driving light trucks around Phnom Penh and nearby provinces. Clean record, available for long haul.',
+            'មានប័ណ្ណ B បើកឡាន ៣ ឆ្នាំ ស្គាល់ផ្លូវភ្នំពេញ និងខេត្តជិតខាង គ្មានគ្រោះថ្នាក់។'),
+   tags:T3(['B 照','3 年驾龄','无事故','可长途'],['B licence','3 yrs driving','Clean record','Long haul'],['ប័ណ្ណ B','៣ ឆ្នាំ','គ្មានគ្រោះថ្នាក់','ផ្លូវឆ្ងាយ']),
+   pay:'380', area:T3('金边 · 森速区','Phnom Penh · Sen Sok','ភ្នំពេញ · សែនសុខ'),
+   avail:T3('随时到岗','Immediately','ភ្លាមៗ'), active:'1d',
+   langs:[['km','native'],['zh','simple']]},
+  {id:'p6', name:'Chan Tha', init:'C', color:'#0E7490', age:23, exp:2,
+   head:T3('餐厅服务员 · 会中文点单','Restaurant server · Chinese orders','អ្នករត់តុ · កុម្ម៉ង់ជាភាសាចិន'),
+   intro:T3('在暹粒的餐厅做了两年服务员，会用中文点单和接待中国客人。性格开朗，希望在旅游区或金边的餐厅工作。',
+            'Two years serving in Siem Reap, taking orders in Chinese and hosting Chinese guests. Outgoing and guest-friendly.',
+            'ធ្វើអ្នករត់តុនៅសៀមរាប ២ ឆ្នាំ កុម្ម៉ង់ជាភាសាចិន និងទទួលភ្ញៀវចិន។'),
+   tags:T3(['餐饮服务','中文点单','收银','形象好'],['Service','Chinese orders','Cashier','Presentable'],['សេវាកម្ម','កុម្ម៉ង់ចិន','គិតលុយ','រាងស្អាត']),
+   pay:'320', area:T3('暹粒 · 老市场','Siem Reap · Old Market','សៀមរាប · ផ្សារចាស់'),
+   avail:T3('1 周内','Within 1 week','ក្នុង ១ សប្តាហ៍'), active:'2d',
+   langs:[['km','native'],['zh','spoken'],['en','daily']]}
+];
+
+/* ---------------- 企业与岗位 ---------------- */
+const COMPANIES = [
+  {id:'c1', name:T3('金边优选制造','PP Select Manufacturing','ភ្នំពេញ សេឡិច'), init:'金', color:'#0B7A6B',
+   industry:T3('制造业 · 服装代工','Manufacturing · Garment','ផលិតកម្ម · កាត់ដេរ'),
+   size:T3('120 人','120 staff','១២០ នាក់'), founded:'2019',
+   area:T3('金边 · 永盛工业区','Phnom Penh · Yongsheng','ភ្នំពេញ · យ៉ុងសេង'),
+   intro:T3('为欧洲品牌代工的制衣厂，现有员工 120 人，中柬管理团队各半。厂区提供宿舍和食堂，加班按劳动法支付 1.5 倍工资。',
+            'A garment factory producing for European brands, 120 staff with mixed Chinese and Khmer management. Dormitory and canteen on site; overtime paid at 1.5×.',
+            'រោងចក្រកាត់ដេរផលិតសម្រាប់ម៉ាកអឺរ៉ុប មានបុគ្គលិក ១២០ នាក់។ មានកន្លែងស្នាក់ និងអាហារដ្ឋាន ប្រាក់បន្ថែមម៉ោង ១.៥ ដង។'),
+   photos:['#0B7A6B','#14A08C','#0E5F55']},
+  {id:'c2', name:T3('优选客服中心','Select Service Center','មជ្ឈមណ្ឌលសេវា សេឡិច'), init:'优', color:'#2563EB',
+   industry:T3('服务业 · 呼叫中心','Services · Call centre','សេវាកម្ម · ហៅកណ្តាល'),
+   size:T3('60 人','60 staff','៦០ នាក់'), founded:'2021',
+   area:T3('金边 · BKK1','Phnom Penh · BKK1','ភ្នំពេញ · BKK1'),
+   intro:T3('服务中国电商客户的客服外包团队，办公室在 BKK1，双休、有空调和下午茶。新人入职有四周带薪培训。',
+            'A support outsourcing team for Chinese e-commerce clients. Office in BKK1, weekends off, four weeks of paid training.',
+            'ក្រុមសេវាអតិថិជនសម្រាប់អតិថិជនអេឡិចត្រូនិកចិន ការិយាល័យនៅ BKK1 សម្រាក ២ ថ្ងៃ។'),
+   photos:['#2563EB','#3B82F6','#1D4ED8']},
+  {id:'c3', name:T3('环境科技（柬埔寨）','EnvTech Cambodia','អេនវីតិក កម្ពុជា'), init:'环', color:'#7C3AED',
+   industry:T3('制造业 · 电子配件','Manufacturing · Electronics','ផលិតកម្ម · អេឡិចត្រូនិក'),
+   size:T3('300 人','300 staff','៣០០ នាក់'), founded:'2017',
+   area:T3('干拉省 · 工业园','Kandal · Industrial Park','កណ្តាល · ឧទ្យានឧស្សាហកម្ម'),
+   intro:T3('台资电子配件厂，生产连接器，客户来自欧美。提供五险、班车和宿舍，QC 岗位有完整的培训体系。',
+            'Taiwanese-owned electronics parts factory making connectors for EU and US clients. Insurance, shuttle bus and dormitory provided.',
+            'រោងចក្រអេឡិចត្រូនិកវិនិយោគដោយតៃវ៉ាន់ ផលិតគ្រឿងបន្លាស់។ មានធានារ៉ាប់រង ឡានដឹក និងកន្លែងស្នាក់។'),
+   photos:['#7C3AED','#8B5CF6','#5B21B6']},
+  {id:'c4', name:T3('吴哥酒店集团','Angkor Hospitality','ក្រុមហ៊ុនសណ្ឋាគារ អង្គរ'), init:'吴', color:'#B4601B',
+   industry:T3('酒店旅游 · 暹粒','Hospitality · Siem Reap','សណ្ឋាគារ · សៀមរាប'),
+   size:T3('180 人','180 staff','១៨០ នាក់'), founded:'2015',
+   area:T3('暹粒 · 老市场','Siem Reap · Old Market','សៀមរាប · ផ្សារចាស់'),
+   intro:T3('暹粒本地酒店集团，旗下三家精品酒店，客源以中国和欧美游客为主。提供员工餐、宿舍和语言培训。',
+            'A local hotel group with three boutique hotels in Siem Reap, mostly Chinese and Western guests. Staff meals, dormitory and language training.',
+            'ក្រុមហ៊ុនសណ្ឋាគារក្នុងស្រុកនៅសៀមរាប មានសណ្ឋាគារ ៣ ។ ផ្តល់អាហារ កន្លែងស្នាក់ និងបណ្តុះបណ្តាលភាសា។'),
+   photos:['#B4601B','#D89A2F','#8A5D12']},
+  {id:'c5', name:T3('金边物流','Phnom Penh Logistics','ឡូជីស្ទីក ភ្នំពេញ'), init:'金', color:'#0E7490',
+   industry:T3('物流运输','Logistics','ដឹកជញ្ជូន'),
+   size:T3('90 人','90 staff','៩០ នាក់'), founded:'2018',
+   area:T3('金边 · 森速区','Phnom Penh · Sen Sok','ភ្នំពេញ · សែនសុខ'),
+   intro:T3('做金边到各省的零担运输，自有车队 40 台。司机按趟计费，多跑多得，公司包油和过路费。',
+            'Less-than-truckload transport from Phnom Penh to the provinces with 40 trucks. Drivers paid per trip; fuel and tolls covered.',
+            'ដឹកជញ្ជូនពីភ្នំពេញទៅខេត្ត មានឡាន ៤០ ។ អ្នកបើកបរគិតតាមដំណើរ ក្រុមហ៊ុនចេញថ្លៃប្រេង។'),
+   photos:['#0E7490','#0891B2','#155E75']}
+];
+
+const TAGS = {
+  stay:T3('包吃住','Food & lodging','អាហារ+ស្នាក់'),
+  zhPlus:T3('中文优先','Chinese a plus','ចិនល្អប្រសើរ'),
+  urgent:T3('急招','Urgent','បន្ទាន់'),
+  weekend:T3('双休','Weekends off','សម្រាក ២ ថ្ងៃ'),
+  bilingual:T3('双语','Bilingual','ពីរភាសា'),
+  office:T3('办公室','Office','ការិយាល័យ'),
+  insurance:T3('五险','Insurance','ធានារ៉ាប់រង'),
+  shuttle:T3('班车','Shuttle bus','ឡានដឹក'),
+  stable:T3('稳定','Stable','ស្ថិរភាព'),
+  housing:T3('包住','Housing','កន្លែងស្នាក់'),
+  tips:T3('小费','Tips','ប្រាក់រង្វាន់'),
+  tourist:T3('旅游区','Tourist area','តំបន់ទេសចរណ៍'),
+  licB:T3('B 照','B licence','ប័ណ្ណ B'),
+  moreTrips:T3('多劳多得','Paid per trip','ធ្វើច្រើនបានច្រើន'),
+  computer:T3('会电脑','Computer skills','កុំព្យូទ័រ')
+};
+
+const JOBS = [
+  {id:'j1', co:'c1', title:T3('包装工 / 普工','Packer / General Worker','កម្មករវេចខ្ចប់ / កម្មករទូទៅ'),
+   pay:'$320–380', tags:['stay','zhPlus','urgent'], area:T3('金边 · 永盛工业区','Phnom Penh · Yongsheng','ភ្នំពេញ · យ៉ុងសេង'),
+   time:T3('2 小时前','2h ago','២ ម៉ោងមុន'), match:92,
+   desc:T3('负责成衣折叠、装箱与出货前抽检，配合组长完成每日产量目标。',
+           'Fold, box and pre-shipment inspect garments, working with the line leader to hit daily output targets.',
+           'បត់ វេចខ្ចប់ និងត្រួតពិនិត្យសម្លៀកបំពាក់មុនដឹកជញ្ជូន សហការជាមួយប្រធានក្រុម។')},
+  {id:'j2', co:'c2', title:T3('中文客服','Chinese Customer Support','សេវាអតិថិជនចិន'),
+   pay:'$400–500', tags:['weekend','bilingual','office'], area:T3('金边 · BKK1','Phnom Penh · BKK1','ភ្នំពេញ · BKK1'),
+   time:T3('4 小时前','4h ago','៤ ម៉ោងមុន'), match:86,
+   desc:T3('通过在线聊天和电话处理中国客户的订单咨询与售后问题。',
+           'Handle order enquiries and after-sales issues from Chinese clients via chat and phone.',
+           'ដោះស្រាយសំណួរអតិថិជនចិន តាមឆាត និងទូរស័ព្ទ។')},
+  {id:'j3', co:'c3', title:T3('质检员 QC','QC Inspector','អ្នកត្រួតពិនិត្យ QC'),
+   pay:'$380–450', tags:['insurance','shuttle','stable'], area:T3('干拉省 · 工业园','Kandal · Industrial Park','កណ្តាល · ឧទ្យានឧស្សាហកម្ម'),
+   time:T3('昨天','Yesterday','ម្សិលមិញ'), match:81,
+   desc:T3('按 SOP 对来料与成品进行抽检，记录并上报异常批次。',
+           'Sample incoming and finished goods per SOP, log and escalate abnormal batches.',
+           'ត្រួតពិនិត្យវត្ថុធាតុដើម និងផលិតផលតាម SOP និងរាយការណ៍បញ្ហា។')},
+  {id:'j4', co:'c4', title:T3('前台 / 中文接待','Front Desk / Chinese Reception','បុគ្គលិកទទួលភ្ញៀវ'),
+   pay:'$350–450', tags:['housing','tips','tourist'], area:T3('暹粒 · 老市场','Siem Reap · Old Market','សៀមរាប · ផ្សារចាស់'),
+   time:T3('昨天','Yesterday','ម្សិលមិញ'), match:78,
+   desc:T3('办理入住退房，接待中国客人，处理预订与咨询。',
+           'Check-in and check-out, host Chinese guests, handle bookings and enquiries.',
+           'ចុះឈ្មោះចូល និងចេញ ទទួលភ្ញៀវចិន និងដោះស្រាយការកក់។')},
+  {id:'j5', co:'c5', title:T3('货车司机','Truck Driver','អ្នកបើកឡានដឹកទំនិញ'),
+   pay:'$400–480', tags:['licB','moreTrips'], area:T3('金边 · 森速区','Phnom Penh · Sen Sok','ភ្នំពេញ · សែនសុខ'),
+   time:T3('2 天前','2d ago','២ ថ្ងៃមុន'), match:74,
+   desc:T3('金边到各省零担运输，B 照，按趟计费，包油和过路费。',
+           'Provincial LTL routes from Phnom Penh. B licence required, paid per trip, fuel and tolls covered.',
+           'ដឹកជញ្ជូនពីភ្នំពេញទៅខេត្ត ត្រូវការប័ណ្ណ B គិតតាមដំណើរ។')},
+  {id:'j6', co:'c1', title:T3('仓库管理员','Warehouse Keeper','អ្នកគ្រប់គ្រងឃ្លាំង'),
+   pay:'$360–420', tags:['stay','computer','stable'], area:T3('金边 · 永盛工业区','Phnom Penh · Yongsheng','ភ្នំពេញ · យ៉ុងសេង'),
+   time:T3('3 天前','3d ago','៣ ថ្ងៃមុន'), match:70,
+   desc:T3('负责入库登记、盘点与出货单据，需要会用电脑做表。',
+           'Inbound records, stock counts and shipping documents; spreadsheet skills required.',
+           'កត់ត្រាចូល រាប់ស្តុក និងឯកសារដឹកចេញ ត្រូវការជំនាញកុំព្យូទ័រ។')}
+];
+
+const FILTERS = {
+  company:[['all','fAll'],['zh','fZh'],['factory','fFactory'],['now','fNow']],
+  person:[['all','fAll'],['stay','fStay'],['zh','fZh'],['urgent','fUrgent']]
+};
+
+/* ---------------- 会话语料（9 种语言） ---------------- */
+const SEED = {
+  company:[
+    {from:'them', time:'09:12', t:{
+      zh:'你好，我看到了你们的招聘，还招人吗？',
+      en:'Hi, I saw your job posting. Are you still hiring?',
+      es:'Hola, vi su oferta de empleo. ¿Siguen contratando?',
+      hi:'नमस्ते, मैंने आपकी भर्ती देखी। क्या अभी भी नौकरी है?',
+      ar:'مرحباً، رأيت إعلانكم. هل ما زلتم توظفون؟',
+      pt:'Olá, vi a vaga de vocês. Ainda estão contratando?',
+      bn:'হ্যালো, আমি আপনার নিয়োগ বিজ্ঞপ্তি দেখেছি। এখনো কি নিয়োগ চলছে?',
+      ru:'Здравствуйте, я увидел вашу вакансию. Вы ещё набираете?',
+      km:'សួស្តី ខ្ញុំបានឃើញការជ្រើសរើសរបស់អ្នក។ តើនៅតែជ្រើសរើសទេ?'}},
+    {from:'me', time:'09:13', t:{
+      zh:'在招的，包吃住，月薪 350 美元。',
+      en:'Yes, we are. Food and housing included, $350 a month.',
+      es:'Sí, todavía. Incluye comida y alojamiento, 350 dólares al mes.',
+      hi:'हाँ, भर्ती चल रही है। भोजन और आवास शामिल, 350 डॉलर प्रति माह।',
+      ar:'نعم، ما زلنا نوظف. الراتب 350 دولاراً شهرياً مع الطعام والسكن.',
+      pt:'Sim, ainda. Inclui alimentação e moradia, 350 dólares por mês.',
+      bn:'হ্যাঁ, এখনো নিয়োগ চলছে। থাকা-খাওয়া সহ মাসে ৩৫০ ডলার।',
+      ru:'Да, набираем. Жильё и питание включены, 350 долларов в месяц.',
+      km:'បាទ នៅតែជ្រើសរើស។ រួមអាហារ និងកន្លែងស្នាក់ ៣៥០ ដុល្លារ/ខែ។'}},
+    {from:'them', time:'09:15', t:{
+      zh:'我做过两年包装，什么时候可以面试？',
+      en:'I packed for two years. When can I come for an interview?',
+      es:'Trabajé dos años en empaque. ¿Cuándo puedo venir a la entrevista?',
+      hi:'मैंने दो साल पैकिंग का काम किया है। मैं साक्षात्कार कब आ सकता हूँ?',
+      ar:'عملت في التغليف لمدة عامين. متى يمكنني الحضور للمقابلة؟',
+      pt:'Trabalhei dois anos com embalagem. Quando posso vir à entrevista?',
+      bn:'আমি দুই বছর প্যাকিং করেছি। আমি কখন ইন্টারভিউতে আসতে পারি?',
+      ru:'Я два года работал упаковщиком. Когда можно прийти на собеседование?',
+      km:'ខ្ញុំធ្វើការវេចខ្ចប់ ២ ឆ្នាំ។ តើខ្ញុំអាចមកសម្ភាសន៍ពេលណា?'}},
+    {from:'me', time:'09:16', t:{
+      zh:'明天上午十点，地址我发你。',
+      en:'Tomorrow at 10 am. I will send you the address.',
+      es:'Mañana a las diez. Te envío la dirección.',
+      hi:'कल सुबह दस बजे। पता मैं भेज दूँगा।',
+      ar:'غداً الساعة العاشرة صباحاً. سأرسل لك العنوان.',
+      pt:'Amanhã às dez. Vou te enviar o endereço.',
+      bn:'আগামীকাল সকাল দশটায়। ঠিকানা পাঠিয়ে দিচ্ছি।',
+      ru:'Завтра в десять утра. Адрес пришлю.',
+      km:'ថ្ងៃស្អែកម៉ោង ១០ ។ ខ្ញុំនឹងផ្ញើអាសយដ្ឋាន។'}}
+  ],
+  person:[
+    {from:'them', time:'10:02', t:{
+      zh:'你好，看到你的资料，方便聊聊吗？',
+      en:'Hi, I saw your profile. Do you have a minute?',
+      es:'Hola, vi tu perfil. ¿Tienes un momento?',
+      hi:'नमस्ते, मैंने आपकी प्रोफ़ाइल देखी। क्या बात कर सकते हैं?',
+      ar:'مرحباً، اطلعت على ملفك. هل لديك دقيقة؟',
+      pt:'Olá, vi seu perfil. Podemos conversar?',
+      bn:'হ্যালো, আমি আপনার প্রোফাইল দেখেছি। কথা বলা যাবে?',
+      ru:'Здравствуйте, я посмотрел ваш профиль. Можете поговорить?',
+      km:'សួស្តី ខ្ញុំបានឃើញប្រវត្តិរូបរបស់អ្នក។ អាចនិយាយបានទេ?'}},
+    {from:'me', time:'10:04', t:{
+      zh:'可以的，你想了解什么？',
+      en:'Sure. What would you like to know?',
+      es:'Claro. ¿Qué quieres saber?',
+      hi:'जी, बताइए। आप क्या जानना चाहते हैं?',
+      ar:'بالتأكيد. ماذا تريد أن تعرف؟',
+      pt:'Claro. O que você quer saber?',
+      bn:'অবশ্যই। আপনি কী জানতে চান?',
+      ru:'Конечно. Что вы хотите узнать?',
+      km:'បាទ តើអ្នកចង់ដឹងអ្វី?'}},
+    {from:'them', time:'10:06', t:{
+      zh:'我们招包装工，包吃住，月薪 350 美元，有兴趣吗？',
+      en:'We are hiring packers. Food and housing included, $350 a month. Interested?',
+      es:'Buscamos empacadores. Comida y alojamiento incluidos, 350 dólares al mes. ¿Te interesa?',
+      hi:'हम पैकर भर्ती कर रहे हैं। भोजन और आवास शामिल, 350 डॉलर प्रति माह। रुचि है?',
+      ar:'نوظف عمال تغليف. الطعام والسكن مشمولان، 350 دولاراً شهرياً. هل تهتم؟',
+      pt:'Estamos contratando embaladores. Alimentação e moradia inclusas, 350 dólares por mês. Interessa?',
+      bn:'আমরা প্যাকার নিয়োগ করছি। থাকা-খাওয়া সহ মাসে ৩৫০ ডলার। আগ্রহ আছে?',
+      ru:'Мы набираем упаковщиков. Жильё и питание включены, 350 долларов в месяц. Интересно?',
+      km:'យើងជ្រើសរើសកម្មករវេចខ្ចប់។ រួមអាហារ និងកន្លែងស្នាក់ ៣៥០ ដុល្លារ/ខែ។ ចាប់អារម្មណ៍ទេ?'}},
+    {from:'me', time:'10:07', t:{
+      zh:'有兴趣，我什么时候可以面试？',
+      en:'Yes, I am interested. When can I come for an interview?',
+      es:'Sí, me interesa. ¿Cuándo puedo venir a la entrevista?',
+      hi:'हाँ, मुझे रुचि है। मैं साक्षात्कार कब आ सकता हूँ?',
+      ar:'نعم، أنا مهتم. متى يمكنني الحضور للمقابلة؟',
+      pt:'Sim, tenho interesse. Quando posso vir à entrevista?',
+      bn:'হ্যাঁ, আগ্রহ আছে। আমি কখন ইন্টারভিউতে আসতে পারি?',
+      ru:'Да, интересно. Когда можно прийти на собеседование?',
+      km:'ចាប់អារម្មណ៍។ តើខ្ញុំអាចមកសម្ភាសន៍ពេលណា?'}}
+  ]
+};
+
+/* ---------------- 图标 ---------------- */
+const ICONS = {
+  back:'<path d="M15 5l-7 7 7 7"/>', chev:'<path d="M9 6l6 6-6 6"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-8 8H8l-5 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  bell:'<path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A2 2 0 0 1 10.5 3.5h3a2 2 0 0 1 2 2V7M3 12h18"/>',
+  pin:'<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  send:'<path d="m4 12 16-8-6 16-3.5-6.5z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  keyboard:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.1M9.5 10h.1M13 10h.1M16.5 10h.1M6 13.6h.1M9.5 13.6h.1M13 13.6h.1M16.5 13.6h.1M8 17h8"/>',
+  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  building:'<path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5M8 9h.1M12 9h.1M16 9h.1M8 12.5h.1M12 12.5h.1M16 12.5h.1"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  swap:'<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  arrow:'<path d="M5 12h13"/><path d="m13 6 6 6-6 6"/>',
+  filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+  logout:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  phone:'<path d="M7 3h3l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 5 5.2 2 2 0 0 1 7 3z"/>'
+};
+function ic(n, s, sw){
+  s = s || 18;
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg>';
+}
+
+/* ---------------- 路由 ---------------- */
+function go(id, push){
+  if(push !== false && S.screen !== id) HIST.push(S.screen);
+  S.screen = id;
+  if(['market','chats','me'].indexOf(id) >= 0) S.tab = id;
+  render();
+  const sc = $('#app .scroll'); if(sc) sc.scrollTop = 0;
+}
+function back(){
+  const prev = HIST.pop();
+  S.screen = prev || 'market';
+  if(['market','chats','me'].indexOf(S.screen) >= 0) S.tab = S.screen;
+  render();
+}
+function toast(msg){
+  const box = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .25s'; }, 1600);
+  setTimeout(()=>el.remove(), 1900);
+}
+
+/* ---------------- 数据查询 ---------------- */
+const person = id => PEOPLE.find(p => p.id === id);
+const company = id => COMPANIES.find(c => c.id === id);
+const jobById = id => JOBS.find(j => j.id === id);
+const jobsOf = cid => JOBS.filter(j => j.co === cid);
+const threadKey = () => S.role + ':' + S.chatId;
+function thread(){
+  const k = threadKey();
+  if(!S.threads[k]) S.threads[k] = SEED[S.role].map(m => ({from:m.from, time:m.time, t:m.t}));
+  return S.threads[k];
+}
+function chatPeer(){
+  if(S.role === 'company'){
+    const p = person(S.chatId);
+    return p ? {name:p.name, init:p.init, color:p.color, sub:tr(p.head)} : null;
+  }
+  const c = company(S.chatId);
+  return c ? {name:tr(c.name), init:c.init, color:c.color, sub:tr(c.industry)} : null;
+}
+function setRole(role){
+  S.role = role;
+  S.q = ''; S.filter = 'all'; S.draft = ''; S.mode = 'text'; S.rec = false;
+  stopRecTimer();
+  S.myLang = S.ui;
+  S.partnerLang = role === 'company' ? 'km' : 'zh';
+}
+function setUi(code){
+  S.ui = code;
+  S.myLang = code;
+  render();
+}
+
+/* ---------------- 渲染 ---------------- */
+function tabbarHTML(){
+  const items = [['market','mkTab','brief'],['chats','msgTitle','chat'],['me','meTitle','user']];
+  return items.map(it => {
+    const unread = it[0] === 'chats' ? '<i class="nb"></i>' : '';
+    return '<button class="'+(S.tab===it[0]?'on':'')+'" data-act="tab" data-id="'+it[0]+'">'+ic(it[2],21)+'<span>'+t(it[1])+'</span>'+unread+'</button>';
+  }).join('');
+}
+function render(){
+  document.body.classList.toggle('lang-km', S.ui === 'km');
+  $('#app').innerHTML = VIEWS[S.screen] ? VIEWS[S.screen]() : '';
+  const showTab = ['market','chats','me'].indexOf(S.screen) >= 0;
+  $('#tabbar').style.display = showTab ? 'flex' : 'none';
+  $('#tabbar').innerHTML = showTab ? tabbarHTML() : '';
+  document.querySelectorAll('.step').forEach(el => el.classList.toggle('on', el.dataset.id === S.screen));
+  document.querySelectorAll('#roleSwitch button').forEach(el => el.classList.toggle('on', el.dataset.id === S.role));
+  if(S.screen === 'chat'){
+    const sc = $('#app .scroll');
+    if(sc) sc.scrollTop = sc.scrollHeight;
+  }
+}
+
+/* =========================================================
+   01 身份选择 + 界面语言
+   ========================================================= */
+const VIEWS = {};
+VIEWS.role = () => {
+  const langBtns = [['zh','中文'],['en','English'],['km','ខ្មែរ']].map(l =>
+    `<button class="${S.ui===l[0]?'on':''}" data-act="set-ui" data-id="${l[0]}" style="${l[0]==='km'?'font-family:var(--km)':''}">${l[1]}</button>`).join('');
+  const feat = (icon, key) => {
+    const parts = t(key).split(' · ');
+    return `<div>${ic(icon,14)}<span><b>${parts[0]}</b>${parts[1]?' · '+parts[1]:''}</span></div>`;
+  };
+  return `<div class="role-wrap">
+    <div class="role-top">
+      <div class="role-mark">职</div>
+      <h1>${t('roleTitle')}</h1>
+      <p>${t('roleSub')}</p>
+    </div>
+    <div class="role-body">
+      <button class="role-card co" data-act="pick-role" data-id="company">
+        <div class="ic">${ic('building',23)}</div>
+        <div style="flex:1">
+          <h4>${t('roleCoT')}</h4>
+          <p>${t('roleCoD')}</p>
+        </div>
+        <span class="ar">${ic('chev',17)}</span>
+      </button>
+      <button class="role-card pe" data-act="pick-role" data-id="person">
+        <div class="ic">${ic('user',23)}</div>
+        <div style="flex:1">
+          <h4>${t('rolePeT')}</h4>
+          <p>${t('rolePeD')}</p>
+        </div>
+        <span class="ar">${ic('chev',17)}</span>
+      </button>
+      <div class="role-feats">
+        ${feat('globe','feat1')}
+        ${feat('chat','feat2')}
+        ${feat('shield','feat3')}
+      </div>
+      <div class="langpick">
+        <span>${t('uiLang')}</span>
+        <div class="langseg">${langBtns}</div>
+      </div>
+      <div class="role-foot">${t('roleTerms')}<br>${t('roleLogin')}</div>
+    </div>
+  </div>`;
+};
+
+/* =========================================================
+   02 登录方式
+   ========================================================= */
+VIEWS.login = () => `
+  <div class="login-wrap">
+    <button class="login-back" data-act="back">${ic('back',21)}</button>
+    <div class="login-logo">职</div>
+    <h2>${t('loginTitle')}</h2>
+    <p class="sub">${t('loginSub')}</p>
+    <button class="role-chip" data-act="back">
+      ${S.role === 'company' ? t('chipCo') : t('chipPe')}
+      <span style="text-decoration:underline;font-weight:500">${t('switchTxt')}</span>
+    </button>
+    <button class="auth gg" data-act="login" data-id="google">
+      <span class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2c-.3 1.4-1.1 2.6-2.3 3.4v2.8h3.7c2.2-2 3.4-5 3.4-8.4z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.8c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9C3.7 21.4 7.6 24 12 24z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7.5H1.8C1 9 .6 10.5.6 12s.4 3 1.2 4.5l3.8-1.7z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.2 15.1 0 12 0 7.6 0 3.7 2.6 1.8 6.2l3.8 2.9C6.5 6.4 9 4.8 12 4.8z"/></svg></span>
+      ${t('authGoogle')}
+    </button>
+    <button class="auth fb" data-act="login" data-id="facebook">
+      <span class="lg" style="background:#fff;color:#1877F2;font-family:Georgia,serif">f</span>
+      ${t('authFb')}
+    </button>
+    <button class="auth ph" data-act="login" data-id="phone">
+      ${ic('phone',18)} ${t('authPhone')}
+    </button>
+    <div class="login-sep">${t('loginSep')}</div>
+    <div class="login-stats">
+      <div><b>${t('stat1v')}</b><span>${t('stat1')}</span></div>
+      <div><b>${t('stat2v')}</b><span>${t('stat2')}</span></div>
+      <div><b>${t('stat3v')}</b><span>${t('stat3')}</span></div>
+    </div>
+    <div class="login-foot">${t('loginFoot')}</div>
+  </div>`;
+
+/* =========================================================
+   03 市场
+   ========================================================= */
+function filteredPeople(){
+  const q = S.q.trim().toLowerCase();
+  const nowText = tr(T3('随时到岗','Immediately','ភ្លាមៗ'));
+  return PEOPLE.filter(p => {
+    if(S.filter === 'zh' && !tr(p.tags).join().includes('中文')) return false;
+    if(S.filter === 'factory' && !(tr(p.tags).join().includes('工厂') || tr(p.head).includes('工厂') || tr(p.tags).join().includes('包装'))) return false;
+    if(S.filter === 'now' && tr(p.avail) !== nowText) return false;
+    if(!q) return true;
+    return (p.name + tr(p.head) + tr(p.intro) + tr(p.tags).join() + tr(p.area)).toLowerCase().includes(q);
+  });
+}
+function filteredJobs(){
+  const q = S.q.trim().toLowerCase();
+  return JOBS.filter(j => {
+    if(S.filter === 'stay' && !j.tags.includes('stay')) return false;
+    if(S.filter === 'zh' && !j.tags.includes('zhPlus')) return false;
+    if(S.filter === 'urgent' && !j.tags.includes('urgent')) return false;
+    if(!q) return true;
+    return (tr(j.title) + tr(company(j.co).name) + j.tags.map(x=>tr(TAGS[x])).join() + tr(j.area)).toLowerCase().includes(q);
+  });
+}
+function personCard(p){
+  const online = p.active === 'now';
+  return `<button class="pcard" data-act="open-person" data-id="${p.id}">
+    <div class="pcard-top">
+      <div class="pav" style="background:${p.color}">${p.init}</div>
+      <div class="pcard-name">
+        <h4>${p.name} ${online ? '<span class="pill" style="padding:2px 6px;font-size:'+(S.ui==='km'?'10.5px':'9px')+';line-height:1.6">'+t('online')+'</span>' : ''}</h4>
+        <p>${tr(p.head)}</p>
+      </div>
+      <div class="pay">$${p.pay}<small>${t('perMonth')}</small></div>
+    </div>
+    <p class="pintro">${tr(p.intro)}</p>
+    <div class="ptags">${tr(p.tags).slice(0,3).map(x=>`<span class="tag">${x}</span>`).join('')}<span class="tag hi">${tr(p.avail)}</span></div>
+    <div class="pfoot">
+      <span>${ic('pin',11)} ${tr(p.area)} · ${t('yrs',{n:p.exp})}</span>
+      <span class="mini-btn" data-act="chat-with" data-id="${p.id}">${t('chatBtn')}</span>
+    </div>
+  </button>`;
+}
+function jobCard(j){
+  const c = company(j.co);
+  return `<button class="pcard" data-act="open-company" data-id="${c.id}">
+    <div class="pcard-top">
+      <div class="pav" style="background:${c.color}">${c.init}</div>
+      <div class="pcard-name">
+        <h4>${tr(j.title)}</h4>
+        <p>${tr(c.name)} · ${tr(j.area)}</p>
+      </div>
+      <div class="pay">${j.pay}</div>
+    </div>
+    <div class="ptags">${j.tags.map(x=>`<span class="tag">${tr(TAGS[x])}</span>`).join('')}<span class="tag hi">${j.match}%</span></div>
+    <div class="pfoot">
+      <span>${ic('clock',11)} ${tr(j.time)} · ${tr(c.size)}</span>
+      <span class="mini-btn" data-act="chat-with" data-id="${c.id}">${t('chatBtn')}</span>
+    </div>
+  </button>`;
+}
+function listHTML(){
+  if(S.role === 'company'){
+    const arr = filteredPeople();
+    if(!arr.length) return `<div class="empty"><b>${t('emptyT')}</b><span>${t('emptyD')}</span></div>`;
+    return arr.map(personCard).join('');
+  }
+  const arr = filteredJobs();
+  if(!arr.length) return `<div class="empty"><b>${t('emptyT')}</b><span>${t('emptyD')}</span></div>`;
+  return arr.map(jobCard).join('');
+}
+VIEWS.market = () => {
+  const isCo = S.role === 'company';
+  const chips = FILTERS[S.role].map(f => `<button class="chip ${S.filter===f[0]?'on':''}" data-act="filter" data-id="${f[0]}">${t(f[1])}</button>`).join('');
+  return `<div class="scroll">
+    <div class="mkt-head">
+      <div class="mkt-top">
+        <div>
+          <div class="mkt-title">${t(isCo ? 'mkCo' : 'mkPe')}</div>
+          <div class="mkt-sub">${ic('pin',11)} ${t(isCo ? 'mkSubCo' : 'mkSubPe')}</div>
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="icon-btn" data-act="notif">${ic('bell',19)}<i class="dot"></i></button>
+          <button class="avatar" data-act="tab" data-id="me">${isCo ? '金' : 'S'}</button>
+        </div>
+      </div>
+      <div class="searchbar mt12">
+        ${ic('search',16)}
+        <input id="searchInput" placeholder="${t(isCo ? 'searchCo' : 'searchPe')}" value="${esc(S.q)}">
+        ${S.q ? '<button class="clr" data-act="clear-q">✕</button>' : ''}
+      </div>
+      <div class="chips">${chips}</div>
+    </div>
+    <div id="list">${listHTML()}</div>
+    <div style="text-align:center;font-size:10px;color:var(--faint);padding:6px 0 2px">${t(isCo ? 'endCo' : 'endPe')}</div>
+  </div>`;
+};
+
+/* =========================================================
+   04 个人介绍（不是简历）
+   ========================================================= */
+VIEWS.person = () => {
+  const p = person(S.detail.id);
+  if(!p) return '<div class="scroll"></div>';
+  return `<div class="scroll" style="padding:0 0 18px">
+    <div class="cover" style="background:linear-gradient(135deg,${p.color},#06231F)">
+      <div class="glow"></div>
+      <button class="back" data-act="back">${ic('back',20)}</button>
+      <button class="more" data-act="share">${ic('more',18)}</button>
+    </div>
+    <div class="pro-head">
+      <div class="pro-avatar" style="background:${p.color}">${p.init}</div>
+      <div class="pro-name">${p.name} ${p.active === 'now' ? '<span class="pill">'+t('online')+'</span>' : ''}</div>
+      <div class="line">${tr(p.head)}</div>
+      <div class="pro-meta">
+        <span class="chipx">${t('ageT',{n:p.age})}</span>
+        <span class="chipx">${t('yrs',{n:p.exp})}</span>
+        <span class="chipx">${tr(p.area)}</span>
+        <span class="chipx"><b>$${p.pay}</b>${t('perMonth')}</span>
+        <span class="chipx">${tr(p.avail)}</span>
+      </div>
+    </div>
+    <div style="padding:0 18px">
+      <div class="block">
+        <div class="block-h"><h4>${t('secIntro')}</h4><span class="trtag">${ic('globe',9)} ${t('trFrom',{x:lname('km')})}</span></div>
+        <p>${tr(p.intro)}</p>
+      </div>
+      <div class="block">
+        <div class="block-h"><h4>${t('secSkills')}</h4></div>
+        <div class="ptags" style="margin-top:0">${tr(p.tags).map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+      </div>
+      <div class="block">
+        <div class="block-h"><h4>${t('secLangs')}</h4></div>
+        ${p.langs.map(l=>`<div class="row" style="justify-content:space-between;padding:5px 0;font-size:12px"><span>${lname(l[0])}</span><span class="muted" style="font-size:10.5px">${lvName(l[1])}</span></div>`).join('')}
+      </div>
+      <div style="text-align:center;font-size:10px;color:var(--faint);padding:14px 0 4px">${t('selfEdited')}</div>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="btn gho" data-act="fav" data-id="${p.id}" style="flex:0 0 34%">${ic('star',16)}${S.fav[p.id] ? t('faved') : t('fav')}</button>
+    <button class="btn pri" data-act="chat-with" data-id="${p.id}">${ic('chat',16)}${t('startChat')}</button>
+  </div>`;
+};
+
+/* =========================================================
+   05 企业介绍
+   ========================================================= */
+VIEWS.company = () => {
+  const c = company(S.detail.id);
+  if(!c) return '<div class="scroll"></div>';
+  const jobs = jobsOf(c.id);
+  return `<div class="scroll" style="padding:0 0 18px">
+    <div class="cover" style="background:linear-gradient(135deg,${c.color},#06231F)">
+      <div class="glow"></div>
+      <button class="back" data-act="back">${ic('back',20)}</button>
+      <button class="more" data-act="share">${ic('more',18)}</button>
+      <div class="co-mark">${c.init}</div>
+    </div>
+    <div class="pro-head" style="margin-top:14px">
+      <div class="pro-name">${tr(c.name)} <span class="pill">✓ ${t('verified')}</span></div>
+      <div class="line">${tr(c.industry)} · ${tr(c.area)}</div>
+      <div class="pro-meta">
+        <span class="chipx">${tr(c.size)}</span>
+        <span class="chipx">${t('founded',{y:c.founded})}</span>
+        <span class="chipx"><b>${jobs.length}</b> ${t('openRoles',{n:''}).trim()}</span>
+      </div>
+    </div>
+    <div style="padding:0 18px">
+      <div class="block">
+        <div class="block-h"><h4>${t('secAbout')}</h4><span class="trtag">${ic('globe',9)} ${t('trFrom',{x:lname('zh')})}</span></div>
+        <p>${tr(c.intro)}</p>
+      </div>
+      <div class="block">
+        <div class="block-h"><h4>${t('secJobs')}</h4><span class="trtag">${jobs.length}</span></div>
+        ${jobs.map(j=>`<button class="jobrow" data-act="job-row" data-id="${c.id}|${j.id}">
+          <div><b>${tr(j.title)}</b><span>${tr(j.area)} · ${t('fullTime')}</span></div><em>${j.pay}</em>${ic('chev',15)}
+        </button>`).join('')}
+      </div>
+      <div class="block">
+        <div class="block-h"><h4>${t('secEnv')}</h4></div>
+        <div class="photoRow">
+          ${c.photos.map(p=>`<div style="background:linear-gradient(135deg,${p},#06231F)"></div>`).join('')}
+        </div>
+      </div>
+      <div style="text-align:center;font-size:10px;color:var(--faint);padding:14px 0 4px">${tr(c.area)} · ${t('avgReply')}</div>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="btn gho" data-act="fav" data-id="${c.id}" style="flex:0 0 34%">${ic('star',16)}${S.fav[c.id] ? t('faved') : t('fav')}</button>
+    <button class="btn pri" data-act="chat-with" data-id="${c.id}">${ic('chat',16)}${t('startChat')}</button>
+  </div>`;
+};
+
+/* =========================================================
+   06 聊天
+   ========================================================= */
+function langClass(c){ return L(c).cls; }
+function textHTML(txt, lang){
+  return `<div class="bt ${langClass(lang)}">${esc(txt)}</div>`;
+}
+function bubble(m){
+  const mine = m.from === 'me';
+  const srcL = mine ? S.myLang : S.partnerLang;
+  const dstL = mine ? S.partnerLang : S.myLang;
+  let inner = '';
+  if(m.voice) inner += `<div class="voice-tag">${ic('mic',10)} ${t('voiceToText')}</div>`;
+  if(m.t){
+    inner += textHTML(m.t[srcL] || m.t.zh, srcL);
+    if(S.autoTr && srcL !== dstL){
+      inner += `<div class="btr"><div class="lab">${ic('globe',9)} ${mine ? t('otherSees') : t('translated')} · ${L(dstL).native}</div>${textHTML(m.t[dstL] || m.t.zh, dstL)}</div>`;
+    }
+  } else {
+    inner += textHTML(m.raw, srcL);
+    if(S.autoTr && srcL !== dstL){
+      inner += `<div class="btr"><div class="lab">${ic('globe',9)} ${L(dstL).native}</div><div style="font-size:10.5px;opacity:.6;line-height:1.5">${t('willSee',{b:L(dstL).native})}<br>${t('demoTr')}</div></div>`;
+    }
+  }
+  return `<div class="msg ${mine?'me':''}"><div class="bubble">${inner}</div><span class="ctime">${m.time}</span></div>`;
+}
+VIEWS.chat = () => {
+  const peer = chatPeer();
+  if(!peer) return '<div class="scroll"></div>';
+  const msgs = thread().map(bubble).join('');
+  const composer = S.mode === 'text'
+    ? `<div class="crow2">
+         <div class="mode">
+           <button class="on" data-act="mode" data-id="text">${ic('keyboard',16)}</button>
+           <button data-act="mode" data-id="voice">${ic('mic',16)}</button>
+         </div>
+         <input class="cinput" id="msgInput" placeholder="${t('inputPh')}" value="${esc(S.draft)}">
+         <button class="sendbtn" data-act="send">${ic('send',17)}</button>
+       </div>`
+    : `<div class="crow2">
+         <div class="mode">
+           <button data-act="mode" data-id="text">${ic('keyboard',16)}</button>
+           <button class="on" data-act="mode" data-id="voice">${ic('mic',16)}</button>
+         </div>
+         <button class="voicebar ${S.rec?'rec':''}" data-act="voice-toggle">
+           ${S.rec
+             ? `<span class="rec-dot"></span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span> ${t('recording',{s:String(S.recSec).padStart(2,'0')})}`
+             : (S.recognizing ? t('recognizing') : `${ic('mic',15)} ${t('voiceHint')}`)}
+         </button>
+         <button class="sendbtn" data-act="send">${ic('send',17)}</button>
+       </div>`;
+  return `<div class="chat-head">
+      <button class="nav-ic" data-act="back">${ic('back',21)}</button>
+      <div class="cav" style="background:${peer.color}">${peer.init}</div>
+      <div style="flex:1;min-width:0">
+        <h4>${peer.name}</h4>
+        <p>${peer.sub}</p>
+      </div>
+      <button class="more" data-act="chat-menu">${ic('more',20)}</button>
+    </div>
+    <button class="lbar" data-act="chat-menu">
+      ${ic('globe',12)}
+      ${S.partnerLang === S.myLang
+        ? `<span><b class="f-${S.myLang}">${L(S.myLang).native}</b> · ${t('sameLang')}</span>`
+        : `<span><b class="f-${S.partnerLang}">${L(S.partnerLang).native}</b> → <b class="f-${S.myLang}">${L(S.myLang).native}</b> · ${t('autoTr')}${S.autoTr?' ✓':' ✕'}</span>`}
+      <span class="go">${t('trSettings')}${ic('chev',11)}</span>
+    </button>
+    <div class="scroll chat-scroll" style="padding:0"><div class="msgs">${msgs}</div></div>
+    <div class="composer">
+      <div class="hintline">${ic('globe',10)} ${t('sendHint',{a:`<b class="f-${S.myLang}">${L(S.myLang).native}</b>`, b:`<b class="f-${S.partnerLang}">${L(S.partnerLang).native}</b>`})}</div>
+      ${composer}
+    </div>`;
+};
+
+/* =========================================================
+   07 消息列表
+   ========================================================= */
+VIEWS.chats = () => {
+  const isCo = S.role === 'company';
+  const rows = isCo
+    ? [['p1','Sokha Chan','#0B7A6B',T3('你好，我看到了你们的招聘，还招人吗？','Hi, I saw your job posting. Are you still hiring?','សួស្តី ខ្ញុំបានឃើញការជ្រើសរើសរបស់អ្នក។'),'09:12',true],
+       ['p2','Dara Kim','#2563EB',T3('我打字快，可以上晚班。','I type fast and can work evenings.','ខ្ញុំវាយលឿន អាចធ្វើវេនយប់។'),'09:04',false],
+       ['p4','Srey Mom','#C9483F',T3('谢谢，我考虑一下。','Thanks, let me think about it.','អរគុណ ខ្ញុំសូមគិតមើល។'),'02:18',false]]
+    : [['c1',null,'#0B7A6B',T3('明天上午十点，地址我发你。','Tomorrow at 10 am. I will send you the address.','ថ្ងៃស្អែកម៉ោង ១០ ។ ខ្ញុំនឹងផ្ញើអាសយដ្ឋាន។'),'10:07',true],
+       ['c2',null,'#2563EB',T3('方便发一份自我介绍吗？','Could you share a short intro?','តើអ្នកអាចផ្ញើការណែនាំខ្លួនបានទេ?'),'昨天',false]];
+  return `<div class="scroll" style="padding-top:6px">
+    <div class="between" style="margin-bottom:14px">
+      <div class="mkt-title" style="font-size:19px">${t('msgTitle')}</div>
+      <button class="icon-btn" data-act="notif">${ic('bell',19)}</button>
+    </div>
+    <div class="searchbar" style="margin-bottom:14px">${ic('search',16)}<input placeholder="${t('searchChat')}" data-act="noop"></div>
+    ${rows.map(r=>{
+      const nm = r[1] || tr(company(r[0]).name);
+      return `<button class="lrow2" data-act="open-chat" data-id="${r[0]}">
+        <div class="cav" style="background:${r[2]}">${nm[0]}</div>
+        <div class="cb"><h4>${nm} ${r[5]?'<span class="pill" style="padding:1px 5px;font-size:8.5px">'+t('newTag')+'</span>':''}</h4><p>${tr(r[3])}</p></div>
+        <div class="ct">${r[4]}${r[5]?'<br><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#C9483F;margin-top:4px"></span>':''}</div>
+      </button>`;
+    }).join('')}
+    <div class="login-sep" style="margin-top:12px"></div>
+    <div style="font-size:10.5px;color:var(--muted);line-height:1.7;padding:0 2px">${t('chatNote')}</div>
+  </div>`;
+};
+
+/* =========================================================
+   08 我的
+   ========================================================= */
+VIEWS.me = () => {
+  const isCo = S.role === 'company';
+  const name = isCo ? tr(company('c1').name) : 'Sokha Chan';
+  const init = isCo ? '金' : 'S';
+  const sub = isCo ? `${tr(company('c1').industry)} · ${jobsOf('c1').length} ${t('openRoles',{n:''}).trim()}` : tr(person('p1').head);
+  return `<div class="scroll" style="padding-top:6px">
+    <div class="mkt-title" style="font-size:19px;margin-bottom:14px">${t('meTitle')}</div>
+    <div class="me-card" style="background:linear-gradient(135deg,#0C8375,#075E53)">
+      <div class="me-top">
+        <div class="me-av">${init}</div>
+        <div style="flex:1"><h3>${name}</h3><p>${sub}</p></div>
+        <span class="pill" style="background:rgba(255,255,255,.18);color:#fff">${isCo?t('badgeCo'):t('badgePe')}</span>
+      </div>
+      <div class="me-stats">
+        <div><b>${isCo?'12':'36'}</b><span>${isCo?t('statChatsCo'):t('statViewsPe')}</span></div>
+        <div><b>${isCo?jobsOf('c1').length:'5'}</b><span>${isCo?t('statJobs'):t('statChatsPe')}</span></div>
+        <div><b>${isCo?'120':'2'}</b><span>${isCo?t('statTeam'):t('statExp')}</span></div>
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <button class="mrow" data-act="toast" data-msg="${t('tDemo')}"><span class="mi">${ic('doc',16)}</span><b>${isCo?t('rowProfileCo'):t('rowProfilePe')}</b><span>${isCo?t('rowProfileValCo'):t('rowProfileValPe')}</span>${ic('chev',14)}</button>
+      <button class="mrow" data-act="chat-menu"><span class="mi">${ic('globe',16)}</span><b>${t('rowTrans')}</b><span><i class="f-${S.partnerLang}">${L(S.partnerLang).native}</i> → <i class="f-${S.myLang}">${L(S.myLang).native}</i></span>${ic('chev',14)}</button>
+      <button class="mrow" data-act="ui-lang"><span class="mi">${ic('sliders',16)}</span><b>${t('uiLang')}</b><span>${S.ui==='zh'?'中文':S.ui==='en'?'English':'ខ្មែរ'}</span>${ic('chev',14)}</button>
+      <button class="mrow" data-act="toast" data-msg="${t('tNotif')}"><span class="mi">${ic('bell',16)}</span><b>${t('rowNotif')}</b><span></span>${ic('chev',14)}</button>
+      <button class="mrow" data-act="toast" data-msg="${t('rowPrivacy')}"><span class="mi">${ic('shield',16)}</span><b>${t('rowPrivacy')}</b><span></span>${ic('chev',14)}</button>
+    </div>
+    <button class="btn gho mt12" data-act="switch-role">${ic('swap',16)} ${t('switchIdentity')}</button>
+    <button class="btn gho mt8" data-act="logout" style="color:#C9483F">${ic('logout',16)} ${t('logout')}</button>
+  </div>`;
+};
+
+/* =========================================================
+   弹层
+   ========================================================= */
+function langBody(){
+  const cur = S.pickSide === 'partner' ? S.partnerLang : S.myLang;
+  const chip = l => `<button class="lchip ${cur===l.c?'on':''}" data-act="set-lang" data-id="${l.c}">
+      <b class="f-${l.c}">${l.native}</b>${l.name[S.ui] !== l.native ? '<span>'+l.name[S.ui]+'</span>' : ''}${l.rtl?'<i class="rtl">RTL</i>':''}
+    </button>`;
+  return `<div class="lgrid">${LANGS.map(chip).join('')}</div>`;
+}
+function updateLangSheet(){
+  const pb = $('#sidePartner'), mb = $('#sideMe');
+  if(!pb) return;
+  const pbB = pb.querySelector('b'), mbB = mb.querySelector('b');
+  pbB.textContent = L(S.partnerLang).native; pbB.className = 'f-' + S.partnerLang;
+  mbB.textContent = L(S.myLang).native; mbB.className = 'f-' + S.myLang;
+  pb.classList.toggle('on', S.pickSide === 'partner');
+  mb.classList.toggle('on', S.pickSide === 'me');
+  $('#langBody').innerHTML = langBody();
+}
+function chatMenu(){
+  openSheet(`<div class="grabber"></div>
+    <div class="sheet-title">${t('trSettings')}</div>
+    <p class="sheet-sub">${t('trSub')}</p>
+    <div class="lsides">
+      <button class="lside ${S.pickSide==='partner'?'on':''}" id="sidePartner" data-act="pick-side" data-id="partner">
+        <span>${t('partnerLang')}</span><b class="f-${S.partnerLang}">${L(S.partnerLang).native}</b>
+      </button>
+      <span class="larrow">${ic('arrow',16)}</span>
+      <button class="lside ${S.pickSide==='me'?'on':''}" id="sideMe" data-act="pick-side" data-id="me">
+        <span>${t('myLang')}</span><b class="f-${S.myLang}">${L(S.myLang).native}</b>
+      </button>
+    </div>
+    <div id="langBody">${langBody()}</div>
+    <div class="switchrow"><b>${t('autoTr')}</b><div class="sw ${S.autoTr?'on':''}" data-act="toggle-auto"><i></i></div></div>
+    <button class="btn pri" style="margin-top:16px" data-act="close-sheet">${t('done')}</button>`);
+}
+function uiLangSheet(){
+  const opts = [['zh','中文','Chinese'],['en','English','English'],['km','ខ្មែរ','Khmer']].map(o =>
+    `<button class="opt ${S.ui===o[0]?'on':''}" data-act="set-ui" data-id="${o[0]}">
+      <span class="fl" style="background:${o[0]==='zh'?'#C9483F':o[0]==='en'?'#2563EB':'#0B7A6B'};${o[0]==='km'?'font-family:var(--km)':''}">${o[0]==='zh'?'中':o[0]==='en'?'E':'ក'}</span>
+      <div><b style="${o[0]==='km'?'font-family:var(--km)':''}">${o[1]}</b><span>${o[2]}</span></div>
+      ${S.ui===o[0]?'<span class="ck">'+ic('check',17)+'</span>':''}
+    </button>`).join('');
+  openSheet(`<div class="grabber"></div>
+    <div class="sheet-title">${t('uiLang')}</div>
+    <p class="sheet-sub">${t('uiSub')}</p>
+    ${opts}
+    <button class="btn pri" style="margin-top:10px" data-act="close-sheet">${t('done')}</button>`);
+}
+function jobSheet(cid, jid){
+  const c = company(cid);
+  const j = jobById(jid) || jobsOf(cid)[0];
+  openSheet(`<div class="grabber"></div>
+    <div class="sheet-title">${tr(j.title)}</div>
+    <p class="sheet-sub">${tr(c.name)} · ${tr(j.area)} · ${t('fullTime')}</p>
+    <div class="row" style="gap:8px;margin-bottom:14px">
+      <span class="pay" style="font-size:19px">${j.pay}</span>
+      <span class="tag">${tr(c.size)}</span><span class="tag">${tr(c.industry).split(' · ')[0]}</span>
+    </div>
+    <div class="block" style="margin-top:0">
+      <div class="block-h"><h4>${t('secAbout')}</h4></div>
+      <p>${tr(j.desc)}</p>
+    </div>
+    <div class="row" style="justify-content:space-between;padding:12px 2px 0;font-size:11.5px;color:var(--muted)">
+      <span>${ic('pin',12)} ${tr(j.area)}</span><span>${t('nJobs',{n:jobsOf(cid).length})}</span>
+    </div>
+    <div class="row" style="gap:8px;margin-top:16px">
+      <button class="btn gho" data-act="close-sheet">${t('close')}</button>
+      <button class="btn pri" data-act="chat-with" data-id="${c.id}">${ic('chat',15)}${t('startChat')}</button>
+    </div>`);
+}
+function openSheet(html){
+  $('#layer').innerHTML = '<div class="backdrop" data-act="close-sheet"></div><div class="sheet">'+html+'</div>';
+  $('#layer').classList.add('on');
+}
+function closeSheet(){
+  $('#layer').classList.remove('on');
+  setTimeout(()=>{ if(!$('#layer').classList.contains('on')) $('#layer').innerHTML = ''; }, 220);
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+function handle(act, el){
+  const id = el.dataset.id, msg = el.dataset.msg;
+  switch(act){
+    case 'set-ui':
+      setUi(id);
+      toast(t('uiChanged'));
+      if($('#layer').classList.contains('on')) uiLangSheet();
+      break;
+    case 'ui-lang': uiLangSheet(); break;
+    case 'pick-role': setRole(id); go('login'); break;
+    case 'rail-role': setRole(id); go('market'); break;
+    case 'login':
+      toast(id === 'phone' ? t('tPhone') : (id === 'facebook' ? t('tFb') : t('tGoogle')));
+      setTimeout(()=>{ go('market'); toast(t('tLoginOk')); }, 650);
+      break;
+    case 'go': {
+      if(id === 'person') S.detail = {type:'person', id:'p1'};
+      if(id === 'company') S.detail = {type:'company', id:'c1'};
+      if(id === 'chat') S.chatId = S.role === 'company' ? 'p1' : 'c1';
+      go(id); break;
+    }
+    case 'tab': go(id); break;
+    case 'back': back(); break;
+    case 'switch-role': setRole(S.role === 'company' ? 'person' : 'company'); go('role'); break;
+    case 'logout': S.role='company'; S.screen='role'; HIST.length=0; render(); toast(t('tLoggedOut')); break;
+    case 'notif': toast(t('tNotif')); break;
+    case 'toast': toast(msg || t('tDemo')); break;
+    case 'share': toast(t('tShare')); break;
+    case 'filter': S.filter = id; render(); break;
+    case 'clear-q': S.q=''; render(); break;
+    case 'fav': S.fav[id] = !S.fav[id]; render(); toast(S.fav[id] ? t('tFav') : t('tUnfav')); break;
+    case 'open-person': S.detail = {type:'person', id:id}; go('person'); break;
+    case 'open-company': S.detail = {type:'company', id:id}; go('company'); break;
+    case 'job-row': { const p = id.split('|'); jobSheet(p[0], p[1]); break; }
+    case 'chat-with':
+      closeSheet();
+      S.chatId = id; S.draft=''; S.mode='text'; S.rec=false;
+      go('chat');
+      break;
+    case 'open-chat':
+      S.chatId = id; S.draft=''; S.mode='text'; S.rec=false;
+      go('chat');
+      break;
+    case 'chat-menu': chatMenu(); break;
+    case 'pick-side': S.pickSide = id; updateLangSheet(); break;
+    case 'set-lang': {
+      if(S.pickSide === 'partner') S.partnerLang = id; else S.myLang = id;
+      updateLangSheet(); render();
+      toast(t('langChanged',{x:L(id).native}));
+      break;
+    }
+    case 'toggle-auto': S.autoTr = !S.autoTr; chatMenu(); render(); break;
+    case 'mode': S.mode = id; S.rec = false; S.recSec = 0; stopRecTimer(); render(); break;
+    case 'voice-toggle':
+      if(S.recognizing) return;
+      if(!S.rec){
+        S.rec = true; S.recSec = 0; render(); startRecTimer();
+      } else {
+        S.rec = false; stopRecTimer(); S.recognizing = true; render();
+        setTimeout(()=>{
+          const sample = SEED[S.role][3].t[S.myLang] || SEED[S.role][3].t.zh;
+          S.recognizing = false; S.mode = 'text'; S.draft = sample;
+          render();
+          const inp = $('#msgInput');
+          if(inp){ inp.value = sample; inp.focus(); }
+          toast(t('recDone'));
+        }, 900);
+      }
+      break;
+    case 'send': {
+      const inp = $('#msgInput');
+      const txt = ((inp && inp.value) || S.draft || '').trim();
+      if(!txt){ toast(t('emptyMsg')); break; }
+      thread().push({from:'me', time:'刚刚', raw:txt, voice:S.mode==='voice'});
+      S.draft = '';
+      render();
+      toast(t('sentToast',{b:L(S.partnerLang).native}));
+      break;
+    }
+    case 'close-sheet': closeSheet(); break;
+    case 'noop': break;
+    default: toast(t('tDemo'));
+  }
+}
+
+let recTimer = null;
+function startRecTimer(){
+  stopRecTimer();
+  recTimer = setInterval(()=>{
+    S.recSec++;
+    const bar = document.querySelector('.voicebar.rec');
+    if(bar){
+      bar.innerHTML = '<span class="rec-dot"></span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span> '
+        + t('recording',{s:String(S.recSec).padStart(2,'0')});
+    }
+  }, 1000);
+}
+function stopRecTimer(){ if(recTimer){ clearInterval(recTimer); recTimer = null; } }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(el) handle(el.dataset.act, el);
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'searchInput'){
+    S.q = e.target.value;
+    const list = $('#list');
+    if(list) list.innerHTML = listHTML();
+    const clr = document.querySelector('.searchbar .clr');
+    if(!clr && S.q){
+      const b = document.createElement('button');
+      b.className = 'clr'; b.dataset.act = 'clear-q'; b.textContent = '✕';
+      e.target.parentNode.appendChild(b);
+    } else if(clr && !S.q){ clr.remove(); }
+  }
+  if(e.target.id === 'msgInput') S.draft = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.id === 'msgInput'){
+    e.preventDefault();
+    const btn = document.querySelector('[data-act=send]');
+    if(btn) btn.click();
+  }
+});
+
+/* =========================================================
+   侧栏 + 自适应
+   ========================================================= */
+const STEPS = [
+  ['role','01','身份选择'], ['login','02','登录方式'], ['market','03','市场'],
+  ['person','04','个人介绍'], ['company','05','企业介绍'], ['chat','06','聊天'],
+  ['chats','07','消息'], ['me','08','我的']
+];
+$('#steps').innerHTML = STEPS.map(s =>
+  '<button class="step" data-act="go" data-id="'+s[0]+'"><i>'+s[1]+'</i><b>'+s[2]+'</b></button>').join('');
+$('#roleSwitch').innerHTML = [['company','企业视角'],['person','个人视角']].map(r =>
+  '<button data-act="rail-role" data-id="'+r[0]+'">'+r[1]+'</button>').join('');
+
+function fit(){
+  const wrap = $('#phoneWrap');
+  const h = window.innerHeight - 56;
+  const w = window.innerWidth - (window.innerWidth > 1040 ? 360 : 40);
+  const s = Math.min(1, h/782, w/440);
+  wrap.style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', fit);
+
+function tick(){
+  const d = new Date();
+  $('#clock').textContent = (d.getHours()<10?'0':'') + d.getHours() + ':' + (d.getMinutes()<10?'0':'') + d.getMinutes();
+}
+tick(); setInterval(tick, 20000); fit();
+
+/* 评审直达：?s=chat&role=company&ui=en */
+try{
+  const QS = new URLSearchParams(location.search);
+  if(QS.get('ui') === 'en' || QS.get('ui') === 'km' || QS.get('ui') === 'zh') S.ui = QS.get('ui');
+  if(QS.get('role') === 'person' || QS.get('role') === 'company') S.role = QS.get('role');
+  setRole(S.role);
+  if(QS.get('s') && VIEWS[QS.get('s')]){
+    S.screen = QS.get('s');
+    if(['market','chats','me'].indexOf(S.screen) >= 0) S.tab = S.screen;
+  }
+  if(S.screen === 'person') S.detail = {type:'person', id:'p1'};
+  if(S.screen === 'company') S.detail = {type:'company', id:'c1'};
+  if(S.screen === 'chat') S.chatId = S.role === 'company' ? 'p1' : 'c1';
+  if(QS.get('my')) S.myLang = QS.get('my');
+  if(QS.get('to')) S.partnerLang = QS.get('to');
+}catch(e){}
+
+render();
+</script>
+</body>
+</html>
